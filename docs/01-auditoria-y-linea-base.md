@@ -118,6 +118,12 @@ El script de calidad encadena los comandos con `&&`. El lanzador devuelve un có
 
 Con la política aplicada, Codex aprobó ESLint, Prettier, las 6/6 pruebas Jest y la compilación. La cobertura fue 9/9 sentencias, 4/4 funciones y 9/9 líneas, con 0 ramas instrumentables. Vite volvió a advertir por el chunk JS de 605,76 kB. La validación de Cypress en Windows registrada arriba fue ejecutada por Santiago sobre la línea base. La instalación en caché independiente y la calidad integrada del commit correctivo se comprueban desde una extracción Git separada.
 
+### Cierre de infraestructura
+
+Santiago confirmó la publicación de `2d326eac9bee17d89e7d059b91c67ba2b5b2c6b6` en `main`, la coincidencia con el remoto y una ejecución satisfactoria de GitHub Actions en Linux. En Windows, ejecutó la extracción de ese commit con cachés nuevas. Codex comprobó los logs de `npm ci`, la descarga y verificación de Cypress 16.4.0 y el estado de `allowScripts`, sin scripts pendientes.
+
+Los informes de esa extracción confirman ESLint, Prettier y la compilación aprobados, 6/6 pruebas de Jest y 1/1 de Cypress en Chrome 158.0.8127.109. La calidad integrada quedó aprobada. Codex conservó copias de los informes originales en `test-results/fase-2/infraestructura/`, excluido de Git. La instalación notificó 22 entradas de vulnerabilidades. Su alcance se examina en la [auditoría de dependencias](02-auditoria-de-seguridad.md).
+
 ## Propuesta para Fase 2
 
 1. Definir identificadores estables y un conjunto de entrenamientos de prueba.
