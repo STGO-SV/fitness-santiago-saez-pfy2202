@@ -87,7 +87,36 @@ El 8 de diciembre de 2026, Santiago ejecutó las verificaciones sobre `4c4bd639a
 
 El código, la configuración y las pruebas se auditaron para detectar referencias turísticas heredadas. Las referencias a Semana 7 aparecen en este documento. Git excluye dependencias instaladas, archivos de entorno, salidas de build, informes de ejecución y capturas. La revisión final de Semana 7 confirmó `main`, el mismo HEAD y un árbol limpio.
 
-`git ls-remote` y `git clone` fallaron inicialmente con `Could not resolve host: github.com`. Se inicializó VitaFit en un repositorio independiente en `main` y se configuró el `origin` autorizado. Santiago informó que `git ls-remote origin` no mostró referencias. Esta sesión volvió a obtener un fallo de DNS al intentar corroborarlo. El workflow de Linux queda pendiente hasta que se autorice la publicación en GitHub.
+`git ls-remote` y `git clone` fallaron inicialmente con `Could not resolve host: github.com`. Se inicializó VitaFit en un repositorio independiente en `main` y se configuró el `origin` autorizado. Santiago informó que `git ls-remote origin` no mostró referencias. Fase 1B autorizó publicar `main` en el repositorio indicado. Codex intentó comprobar las referencias nuevamente en Fase 1B.1 y recibió el mismo fallo de DNS. La publicación y la primera ejecución de GitHub Actions quedan pendientes de las comprobaciones previas y de la conectividad.
+
+## Fase 1B.1
+
+### Comparación de árboles Git
+
+Al iniciar la fase correctiva, Codex verificó `main`, el árbol de trabajo limpio, el `origin` autorizado y el commit `b3a878b2e6c8de8fb66832d407bcd5df0cdd6972`. Ese commit modificó únicamente esta auditoría. La inspección detectó que la extracción original y el cierre inicial tenían árboles distintos.
+
+Git reconoció `57022f694e8865e44b08b0f1805e39c7290d0462` como un objeto `tree`. La comparación con `e62132beb5350291c4eb7a12e8c3b94e352c4546` mediante `git diff --stat`, `git diff --name-status` y `git diff` dio un único archivo modificado, `docs/01-auditoria-y-linea-base.md`, con 31 líneas agregadas y ninguna eliminada. El diff añade los resultados de validación y el estado remoto. La diferencia es documental. Las categorías productiva, configuración, dependencias y pruebas registraron cero cambios entre ambos árboles.
+
+### Scripts de instalación
+
+Codex contrastó los manifiestos instalados con el lockfile y verificó el SHA-512 de cada tarball recuperado de la caché de npm contra su campo `integrity`. Ambos tarballs del registro npm coincidieron con el lockfile.
+
+| Paquete                 | Procedencia y cadena                                                                                                                                                | Script y decisión                                                                                                                                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cypress@16.4.0`        | Dependencia directa de desarrollo. Registro npm, repositorio `cypress-io/cypress`.                                                                                  | `postinstall: node dist/index.js --exec install`. Instala el binario separado que necesita una instalación limpia. Se aprueba esa versión exacta.                                                                                                                                                                |
+| `@parcel/watcher@2.6.0` | Dependencia de desarrollo transitiva. Registro npm, repositorio `parcel-bundler/watcher`. La cadena incluye `jest → @jest/core → jest-haste-map → @parcel/watcher`. | `install: node scripts/build-from-source.js`. El script invoca `node-gyp rebuild` solo si se pide compilar desde fuente. Windows x64 cargó el binario opcional precompilado y el lockfile incluye el equivalente Linux x64 glibc. Se deniega el script porque esta configuración usa los binarios precompilados. |
+
+Se consultó la ayuda de npm 11.20.0 y sus instrucciones locales. `npm install-scripts approve cypress@16.4.0 --allow-scripts-pin` deja una aprobación por versión y `npm install-scripts deny @parcel/watcher@2.6.0` deja una denegación por nombre, que es la sintaxis de npm para bloquear ese paquete. Ambas entradas se registraron en `package.json`. `npm install-scripts ls` informó que no quedan scripts sin revisar. El lockfile conservó su SHA-256 `4F0DF11AD4B0F48C7B02B588606AF7590CAD3E558D96E5A322ED2157E4B6C2E8`. Las versiones de npm y de las dependencias se conservaron. [Documentación de npm](https://docs.npmjs.com/cli/commands/npm-install-scripts/)
+
+### Compatibilidad de GitHub Actions
+
+Codex revisó estáticamente `calidad.yml` con `js-yaml` y comprobó los pasos, el alcance de las variables y la condición `always()`. El job selecciona Node 24 en Ubuntu 24.04 y ahora registra el Node y npm efectivos antes de `npm ci`. `CYPRESS_INSTALL_BINARY=0` se aplica solo a ese paso. El siguiente instala y verifica el binario de la versión local de Cypress y registra su versión y la de Chrome, incluido en la imagen. `setup-node` conserva la caché de npm. El binario de Cypress usa la caché del runner durante el job. [Imagen de Ubuntu](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md) · [setup-node](https://github.com/actions/setup-node#caching-global-packages-data) · [Cypress en CI](https://docs.cypress.io/app/continuous-integration/overview)
+
+El script de calidad encadena los comandos con `&&`. El lanzador devuelve un código distinto de cero si Cypress falla o no ejecuta pruebas. El paso de artefactos se evalúa con `always()` y recoge cobertura, resultados y capturas disponibles. La revisión del workflow es estática y su ejecución en GitHub Actions sigue pendiente. [Contextos de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability)
+
+### Validaciones de la fase correctiva
+
+Con la política aplicada, Codex aprobó ESLint, Prettier, las 6/6 pruebas Jest y la compilación. La cobertura fue 9/9 sentencias, 4/4 funciones y 9/9 líneas, con 0 ramas instrumentables. Vite volvió a advertir por el chunk JS de 605,76 kB. La validación de Cypress en Windows registrada arriba fue ejecutada por Santiago sobre la línea base. La instalación en caché independiente y la calidad integrada del commit correctivo se comprueban desde una extracción Git separada.
 
 ## Propuesta para Fase 2
 

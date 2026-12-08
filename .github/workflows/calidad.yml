@@ -22,7 +22,11 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      - name: Instalar dependencias
+        run: |
+          node --version
+          npm --version
+          npm ci
         env:
           CYPRESS_INSTALL_BINARY: '0'
       - name: Verificar Cypress y Chrome

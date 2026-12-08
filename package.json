@@ -53,5 +53,9 @@
     "workerDirectory": [
       "public"
     ]
+  },
+  "allowScripts": {
+    "cypress@16.4.0": true,
+    "@parcel/watcher": false
   }
 }
