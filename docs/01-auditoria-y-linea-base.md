@@ -48,7 +48,7 @@ Las versiones directas se fijaron a las del lockfile de Semana 7. El lockfile de
 | eslint-config-prettier / globals    | 10.1.8 / 17.13.0 |
 | Prettier                            | 3.9.10           |
 
-## Validaciones de Fase 1
+## Validaciones de la sesión inicial de Fase 1
 
 | Comando o comprobación                                              | Resultado                  | Evidencia y alcance                                                                                                                                                                                                        |
 | ------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -71,13 +71,23 @@ La caché inicial de esta sesión devolvió `ENOTCACHED` para `zod-validation-er
 
 El análisis de `steps.if` se basó en las reglas de expresiones de GitHub Actions. [GitHub Docs](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability)
 
+## Validación posterior en la terminal de Windows
+
+El 8 de diciembre de 2026, Santiago ejecutó las verificaciones sobre `4c4bd639a1022fa3aeeb3a726d0b2a6a7dbca536` con el árbol limpio. Esta sesión comprobó los informes JSON generados por esas ejecuciones.
+
+| Comando                    | Resultado | Evidencia                                                                                                                  |
+| -------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `cypress verify`           | Aprobado  | Confirmado por Santiago en la caché local. Paquete y binario 16.4.0, Electron 43.8.4 y Node integrado 24.22.1.             |
+| `npm run test:e2e:preview` | Aprobado  | Santiago informó 1/1 contra Vite Preview.                                                                                  |
+| `npm run test:quality`     | Aprobado  | Santiago informó la aprobación del script integrado. Los informes locales registran 6/6 pruebas Jest y 1/1 prueba Cypress. |
+
+`test-results/cypress-results.json` registra la ejecución de `arranque.cy.js` en Chrome 158.0.8127.109. La prueba comprobó que VitaFit se renderiza con el service worker activo en la subruta de producción. El informe más reciente de Jest confirma 9/9 sentencias, 4/4 funciones, 9/9 líneas y 0 ramas instrumentables. El smoke de infraestructura queda fuera del recuento de los cuatro flujos E2E académicos.
+
 ## Independencia y estado remoto
 
 El código, la configuración y las pruebas se auditaron para detectar referencias turísticas heredadas. Las referencias a Semana 7 aparecen en este documento. Git excluye dependencias instaladas, archivos de entorno, salidas de build, informes de ejecución y capturas. La revisión final de Semana 7 confirmó `main`, el mismo HEAD y un árbol limpio.
 
-`git ls-remote` y `git clone` del repositorio autorizado fallaron con `Could not resolve host: github.com`. Se inicializó VitaFit en un repositorio independiente en `main` y se configuró el `origin` autorizado. La rama y el historial remotos requieren comprobación cuando se restablezca la conectividad. La fase se cerró localmente sin push, sin activar Pages y sin modificar el remoto.
-
-El bloqueo de loopback de esta sesión dejó pendiente el smoke de Chrome con el worker activo. La comprobación restante es ejecutar `npm run test:e2e:preview` y `npm run test:quality` en un entorno con acceso a `127.0.0.1`, además de ejecutar el workflow de Linux cuando se autorice la publicación en GitHub. El smoke de infraestructura queda fuera del recuento de los cuatro flujos E2E académicos.
+`git ls-remote` y `git clone` fallaron inicialmente con `Could not resolve host: github.com`. Se inicializó VitaFit en un repositorio independiente en `main` y se configuró el `origin` autorizado. Santiago informó que `git ls-remote origin` no mostró referencias. Esta sesión volvió a obtener un fallo de DNS al intentar corroborarlo. El workflow de Linux queda pendiente hasta que se autorice la publicación en GitHub.
 
 ## Propuesta para Fase 2
 
