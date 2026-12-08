@@ -1,6 +1,6 @@
 # VitaFit
 
-Proyecto de Desarrollo Frontend II (PFY2202), Experiencia 3, Semana 8, Forma B. La aplicación permitirá consultar entrenamientos y registrar y seguir planes de ejercicio. La primera fase prepara el arranque de React y verifica las herramientas de calidad.
+Proyecto de Desarrollo Frontend II (PFY2202), Experiencia 3, Semana 8, Forma B. La aplicación permitirá consultar entrenamientos y registrar y seguir planes de ejercicio. La fase actual incorpora la capa de datos de entrenamientos y sus contratos simulados.
 
 ## Requisitos e instalación
 
@@ -39,6 +39,10 @@ Los informes de Jest se generan en `coverage/` y el lanzador de Cypress conserva
 
 ## Estado de desarrollo
 
-El arranque muestra VitaFit y activa MSW en la ruta correspondiente al entorno. Las pruebas de infraestructura comprueban el renderizado, el arranque, las solicitudes REST y GraphQL temporales y el rechazo de solicitudes inesperadas. El catálogo, las fichas, el plan personal y los cuatro flujos E2E de la evaluación corresponden a fases posteriores.
+El arranque muestra VitaFit y activa MSW en la ruta correspondiente al entorno. Los servicios consultan un catálogo de doce entrenamientos por REST y obtienen sus detalles por GraphQL. Jest comprueba los contratos, la cancelación y los errores mediante handlers compartidos con el navegador. El catálogo visual, las fichas, el plan personal y los cuatro flujos E2E corresponden a fases posteriores.
 
 [Auditoría y línea base](docs/01-auditoria-y-linea-base.md)
+
+[Auditoría de dependencias](docs/02-auditoria-de-seguridad.md)
+
+[Modelo de datos y contratos API](docs/03-modelo-de-datos-y-contratos-api.md)
