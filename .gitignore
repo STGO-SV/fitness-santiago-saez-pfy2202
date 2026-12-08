@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+test-results/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.tmp
+*.pem
+*.key
+.DS_Store
+Thumbs.db
