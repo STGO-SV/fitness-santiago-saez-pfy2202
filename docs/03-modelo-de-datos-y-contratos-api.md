@@ -156,12 +156,9 @@ Los cuatro resultados globales son 100 %. Una celda `0/0` indica que el archivo 
 
 El grafo del chunk, medido con `chunk.modules` en memoria, incluyó 10 módulos de React, React DOM y scheduler, 30 de MSW y su familia de paquetes, y 18 de GraphQL. Las longitudes renderizadas de esos grupos antes de atribuir la minificación conjunta fueron aproximadamente 563,0 kB, 214,8 kB y 57,9 kB respectivamente. Otras dependencias aportaron 393,6 kB de longitud renderizada. Estas longitudes sirven para localizar contribuciones, mientras que la tabla usa los tamaños finales de Vite. React Router y `cross-spawn` estuvieron ausentes del grafo. El aviso por tamaño sigue activo.
 
-La compilación incluyó la subruta de producción. `npm run test:quality` aprobó lint, formato, Jest, cobertura y build. Terminó con código 1 en la comprobación HTTP de Vite Preview con `connect EACCES 127.0.0.1:4173`. Cypress quedó bloqueado antes de ejecutar su prueba de arranque. Los informes de esta fase quedaron en `coverage/` y `test-results/fase-2/`. Para completar la validación desde PowerShell con acceso a loopback, ejecutar:
+La compilación incluyó la subruta de producción. En la sesión restringida, `npm run test:quality` aprobó lint, formato, Jest, cobertura y build, y llegó hasta la comprobación HTTP de Vite Preview, que devolvió `connect EACCES 127.0.0.1:4173`.
 
-```powershell
-Set-Location 'C:\Dev\Duoc\DFEII\fitness-santiago-saez-pfy2202'
-npm.cmd run test:quality
-```
+La ejecución posterior en Windows del 8 de diciembre de 2026 confirmó 38/38 pruebas de Jest y 1/1 de Cypress. Cypress 16.4.0 con Chrome 158.0.8127.109 verificó que VitaFit arrancó con el service worker activo en la subruta de producción. El caso aprobó en el primer intento, con aislamiento activo. Los informes originales de Windows se conservan en `test-results/fase-2/jest-windows.json` y `test-results/fase-2/cypress-windows.json`.
 
 ## Fase 3
 

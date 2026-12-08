@@ -10,6 +10,8 @@ Codex ejecutó `npm audit --json` y `npm audit --omit=dev --json` con `--fetch-r
 
 ## Avisos de origen aplicables
 
+Los informes del registro ejecutados por Santiago en Windows el 8 de diciembre de 2026 confirmaron el recuento. El informe completo contiene 22 entradas por paquete, con 20 moderadas, una alta y una crítica. El informe con `--omit=dev` contiene una sola entrada alta, `react-router@8.5.0`, que agrupa dos avisos. `cross-spawn@7.0.6` aparece únicamente en el informe completo. Los originales se conservan como `test-results/fase-2/npm-audit-windows.json` y `test-results/fase-2/npm-audit-produccion-windows.json`.
+
 | Paquete y versión instalada  | Ámbito y cadena representativa                                                        | Condición y exposición evaluada                                                                                                                                                                           | Aviso y primera versión corregida pertinente                                                             |
 | ---------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `cross-spawn@7.0.6`          | Transitiva de desarrollo por ESLint, Cypress vía `execa` y herramientas de cobertura. | Crítica. Requiere que una herramienta de Node en Windows ejecute un archivo por lotes con entradas de comando controladas por un tercero. La aplicación estática no llama a procesos del sistema.         | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), 7.1.0.                         |
@@ -31,23 +33,11 @@ npm propagó la severidad de las dependencias afectadas a los siguientes paquete
 | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cobertura de Jest → `babel-plugin-istanbul → test-exclude → glob / minimatch`                    | `babel-plugin-istanbul@8.0.0`, `test-exclude@7.0.2`.                                                                                                                                                                                                                                                                                                      |
 | ESLint y configuración → `minimatch`                                                             | `eslint@10.13.0`, `@eslint/config-array@0.23.5`. ESLint es directo.                                                                                                                                                                                                                                                                                       |
-| Jest, Babel Jest y globals → configuración, ejecución, informes y cobertura → `glob / minimatch` | `jest@30.5.2`, `babel-jest@30.5.2`, `@jest/globals@30.5.2` directos. `@jest/core@30.5.2`, `@jest/expect@30.5.2`, `@jest/reporters@30.5.2`, `@jest/transform@30.5.2`, `jest-circus@30.5.2`, `jest-cli@30.5.2`, `jest-config@30.5.2`, `jest-resolve-dependencies@30.5.2`, `jest-runner@30.5.2`, `jest-runtime@30.5.2` y `jest-snapshot@30.5.2` transitivos. |
+| Jest, Babel Jest y globals → configuración, ejecución, informes y cobertura → `glob / minimatch` | `jest@30.5.2`, `babel-jest@30.5.2` directos. `@jest/globals@30.5.2`, `@jest/core@30.5.2`, `@jest/expect@30.5.2`, `@jest/reporters@30.5.2`, `@jest/transform@30.5.2`, `jest-circus@30.5.2`, `jest-cli@30.5.2`, `jest-config@30.5.2`, `jest-resolve-dependencies@30.5.2`, `jest-runner@30.5.2`, `jest-runtime@30.5.2` y `jest-snapshot@30.5.2` transitivos. |
 | `glob → minimatch`                                                                               | `glob@13.0.7` y `glob@10.5.0`, transitivos y con avisos propios en la tabla anterior.                                                                                                                                                                                                                                                                     |
 
 ## Decisión y mitigaciones
 
 No se identificó exposición efectiva de los avisos críticos o altos en el código distribuido de VitaFit en esta fase. Para `cross-spawn` el riesgo pertenece a herramientas locales de Windows, especialmente si se les pasan comandos o argumentos de origen no confiable. Para React Router la mitigación inmediata es mantenerlo fuera de la aplicación hasta revisar su versión. Antes de incorporar navegación conviene validar el salto a 8.5.1 o superior. Con autorización posterior, verificar si los rangos de las herramientas permiten resolver `cross-spawn` a 7.1.1 o superior y si los dependientes de `glob` y `minimatch` admiten las versiones corregidas de la tabla. Se conservaron manifiesto, lockfile y versiones instaladas.
 
-Quedan pendientes los informes JSON nuevos del registro para ambos ámbitos. Desde PowerShell con conectividad:
-
-```powershell
-Set-Location 'C:\Dev\Duoc\DFEII\fitness-santiago-saez-pfy2202'
-New-Item -ItemType Directory -Path 'test-results/fase-2/audit-registro' -Force | Out-Null
-npm.cmd audit --json > 'test-results/fase-2/audit-registro/completo.json'
-$codigoCompleto = $LASTEXITCODE
-npm.cmd audit --omit=dev --json > 'test-results/fase-2/audit-registro/produccion.json'
-$codigoProduccion = $LASTEXITCODE
-"Completo=$codigoCompleto Produccion=$codigoProduccion"
-```
-
-Un código distinto de cero requiere leer el JSON para distinguir hallazgos de un fallo de consulta. [Documentación de npm](https://docs.npmjs.com/cli/v11/commands/npm-audit/)
+npm propone React Router 8.5.3 y ESLint 10.16.0 como candidatos para las entradas respectivas. También propone retroceder a Jest 30.4.2 y Babel Jest 30.4.1, opciones que marca como incompatibles con los rangos actuales. Son candidatos de resolución que requieren validación propia. La prioridad antes de incorporar navegación es revisar la actualización acotada de React Router, repetir ambas auditorías y ejecutar la suite de calidad.
