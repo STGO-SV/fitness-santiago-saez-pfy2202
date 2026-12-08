@@ -1,7 +1,7 @@
 import { setupServer } from 'msw/node'
-import { handlers } from '../../src/mocks/handlers.js'
+import { crearHandlers } from '../../src/mocks/handlers.js'
 
-export const servidor = setupServer(...handlers)
+export const servidor = setupServer(...crearHandlers())
 
 beforeAll(() => servidor.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => servidor.resetHandlers())

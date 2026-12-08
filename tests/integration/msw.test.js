@@ -1,58 +1,36 @@
 import { jest } from '@jest/globals'
-import { graphql } from 'msw/graphql'
-import { http, HttpResponse } from 'msw/http'
+import { crearHandlers } from '../../src/mocks/handlers.js'
+import { obtenerEntrenamiento } from '../../src/services/entrenamientosGraphql.js'
+import { listarEntrenamientos } from '../../src/services/entrenamientosRest.js'
+import { rutaProduccion } from '../../ruta-produccion.js'
 import { servidor } from '../setup/servidor.js'
 
-const origen = window.location.origin
-const rutaRest = origen + '/validacion/rest'
-const rutaGraphql = origen + '/validacion/graphql'
+test('comparte los endpoints con el navegador bajo la subruta de producción', async () => {
+  servidor.use(...crearHandlers(rutaProduccion))
 
-test('intercepta una solicitud REST de infraestructura', async () => {
-  servidor.use(
-    http.get(rutaRest, () => HttpResponse.json({ estado: 'operativo' })),
-  )
-
-  const respuesta = await fetch(rutaRest)
-  expect(respuesta.status).toBe(200)
-  await expect(respuesta.json()).resolves.toEqual({ estado: 'operativo' })
+  const catalogo = await listarEntrenamientos({ base: rutaProduccion })
+  expect(catalogo).toHaveLength(12)
+  await expect(
+    obtenerEntrenamiento(catalogo[0].id, { base: rutaProduccion }),
+  ).resolves.toMatchObject(catalogo[0])
 })
 
-test('intercepta una consulta GraphQL de infraestructura', async () => {
-  servidor.use(
-    graphql
-      .link(rutaGraphql)
-      .query('ComprobarInfraestructura', () =>
-        HttpResponse.json({ data: { estado: 'operativo' } }),
-      ),
-  )
-
-  const respuesta = await fetch(rutaGraphql, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      query: 'query ComprobarInfraestructura { estado }',
-      operationName: 'ComprobarInfraestructura',
-    }),
-  })
-
-  expect(respuesta.status).toBe(200)
-  await expect(respuesta.json()).resolves.toEqual({
-    data: { estado: 'operativo' },
-  })
-})
-
-test('bloquea una solicitud sin handler después de restablecer los handlers temporales', async () => {
-  const registrarError = jest
-    .spyOn(console, 'error')
-    .mockImplementation(() => {})
-  try {
-    await expect(fetch(rutaRest)).rejects.toMatchObject({
-      cause: { message: expect.stringContaining('[MSW] Cannot bypass') },
-    })
-    expect(registrarError).toHaveBeenCalledWith(
-      expect.stringContaining(`GET ${new URL(rutaRest).pathname}`),
-    )
-  } finally {
-    registrarError.mockRestore()
-  }
-})
+test.each(['/api/desconocido', '/otra-app/api/entrenamientos', '/graphql'])(
+  'bloquea una solicitud GET inesperada a %s sin salir a la red',
+  async (ruta) => {
+    const registrarError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
+    try {
+      const url = new URL(ruta, window.location.origin)
+      await expect(fetch(url)).rejects.toMatchObject({
+        cause: { message: expect.stringContaining('[MSW] Cannot bypass') },
+      })
+      expect(registrarError).toHaveBeenCalledWith(
+        expect.stringContaining(`GET ${ruta}`),
+      )
+    } finally {
+      registrarError.mockRestore()
+    }
+  },
+)
