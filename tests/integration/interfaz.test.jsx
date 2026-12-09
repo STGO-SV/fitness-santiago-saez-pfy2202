@@ -318,7 +318,7 @@ test('la ficha conserva su enlace de origen y usa la búsqueda recordada cuando 
     screen.getByRole('link', { name: 'Ver entrenamiento: Fuerza funcional' }),
   )
   const enlaceDeRetorno = () =>
-    screen.getByRole('link', { name: 'Volver al catálogo' })
+    screen.getByRole('link', { name: 'Volver a entrenamientos' })
   expect(enlaceDeRetorno()).toHaveAttribute('href', '#' + ruta)
   await usuario.click(enlaceDeRetorno())
   await screen.findByText('1 entrenamiento encontrado')
@@ -326,7 +326,7 @@ test('la ficha conserva su enlace de origen y usa la búsqueda recordada cuando 
   await act(async () => {
     window.location.hash = '#/entrenamientos/fuerza-funcional'
   })
-  await screen.findByRole('heading', { name: 'Detalle del entrenamiento' })
+  await screen.findByRole('heading', { name: 'Fuerza funcional', level: 1 })
   await usuario.click(enlaceDeRetorno())
   expect(await screen.findByText('1 entrenamiento encontrado')).toBeVisible()
   expect(screen.getByRole('searchbox')).toHaveValue('funcional')
@@ -366,7 +366,7 @@ test('presenta los indicadores REST, navega a una categoría y conserva la selec
   enlace.focus()
   await usuario.keyboard('{Enter}')
   expect(
-    screen.getByRole('heading', { name: 'Detalle del entrenamiento' }),
+    await screen.findByRole('heading', { name: 'Fuerza funcional', level: 1 }),
   ).toBeVisible()
   expect(screen.getByRole('main')).toHaveFocus()
   await act(async () => window.history.back())
@@ -376,9 +376,11 @@ test('presenta los indicadores REST, navega a una categoría y conserva la selec
   )
   await act(async () => window.history.forward())
   expect(
-    await screen.findByRole('heading', { name: 'Detalle del entrenamiento' }),
+    await screen.findByRole('heading', { name: 'Fuerza funcional', level: 1 }),
   ).toBeVisible()
-  await usuario.click(screen.getByRole('link', { name: 'Volver al catálogo' }))
+  await usuario.click(
+    screen.getByRole('link', { name: 'Volver a entrenamientos' }),
+  )
   await screen.findByText('3 entrenamientos encontrados')
 })
 
