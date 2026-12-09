@@ -1,3 +1,4 @@
+import { startTransition, useOptimistic } from 'react'
 import { useSearchParams } from 'react-router'
 import TarjetaEntrenamiento from '../components/entrenamientos/TarjetaEntrenamiento.jsx'
 import FiltrosEntrenamientos from '../components/entrenamientos/FiltrosEntrenamientos.jsx'
@@ -7,18 +8,27 @@ import { filtrarEntrenamientos, leerFiltros } from '../utils/catalogo.js'
 
 export default function CatalogoEntrenamientos() {
   const [parametros, setParametros] = useSearchParams()
+  // Los controles conservan la edición mientras HashRouter confirma la URL.
+  const [edicion, editar] = useOptimistic(parametros)
   const filtros = leerFiltros(parametros)
   const consulta = useEntrenamientos()
 
   function cambiar(nombre, valor) {
-    const siguientes = new URLSearchParams(parametros)
+    const siguientes = new URLSearchParams(edicion)
     if (valor) siguientes.set(nombre, valor)
     else siguientes.delete(nombre)
-    setParametros(siguientes, { replace: nombre === 'q' })
+    navegarConFiltros(siguientes, nombre === 'q')
   }
 
   function limpiar() {
-    setParametros({})
+    navegarConFiltros(new URLSearchParams())
+  }
+
+  function navegarConFiltros(siguientes, replace = false) {
+    startTransition(() => {
+      editar(siguientes)
+      setParametros(siguientes, { replace })
+    })
   }
 
   return (
@@ -42,6 +52,7 @@ export default function CatalogoEntrenamientos() {
           <Resultados
             entrenamientos={consulta.entrenamientos}
             filtros={filtros}
+            filtrosEnEdicion={leerFiltros(edicion)}
             cambiar={cambiar}
             limpiar={limpiar}
             volverA={`/entrenamientos?${parametros}`}
@@ -52,7 +63,14 @@ export default function CatalogoEntrenamientos() {
   )
 }
 
-function Resultados({ entrenamientos, filtros, cambiar, limpiar, volverA }) {
+function Resultados({
+  entrenamientos,
+  filtros,
+  filtrosEnEdicion,
+  cambiar,
+  limpiar,
+  volverA,
+}) {
   if (entrenamientos.length === 0) {
     return (
       <div className="estado">
@@ -71,7 +89,7 @@ function Resultados({ entrenamientos, filtros, cambiar, limpiar, volverA }) {
   return (
     <>
       <FiltrosEntrenamientos
-        filtros={filtros}
+        filtros={filtrosEnEdicion}
         cambiar={cambiar}
         limpiar={limpiar}
       />

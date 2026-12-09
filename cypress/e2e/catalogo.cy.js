@@ -31,9 +31,15 @@ describe('Catálogo mediante REST simulado', () => {
     )
     cy.contains('label', 'Categoría').find('select').select('fuerza')
     cy.get('input[type="search"]').type('funcional')
+    cy.get('input[type="search"]').should('have.value', 'funcional')
+    cy.location('hash')
+      .should('include', 'categoria=fuerza')
+      .and('include', 'q=funcional')
     cy.contains('[role="status"]', '1 entrenamiento encontrado').should(
       'be.visible',
     )
+    cy.get('main article').should('have.length', 1)
+    cy.contains('main article h2', /^Fuerza funcional$/).should('be.visible')
 
     cy.contains('nav[aria-label="Principal"] a', 'Inicio').click()
     cy.contains('main h1', 'El cambio empieza contigo').should('be.visible')

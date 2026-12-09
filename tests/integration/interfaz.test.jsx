@@ -1,8 +1,11 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, use } from 'react'
 import { act, render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
+import { HashRouter, Route, Routes, useLocation } from 'react-router'
 import App from '../../src/App.jsx'
+import LayoutPrincipal from '../../src/components/layout/LayoutPrincipal.jsx'
+import CatalogoEntrenamientos from '../../src/pages/CatalogoEntrenamientos.jsx'
 import { rutasApi } from '../../src/utils/rutasApi.js'
 import { servidor } from '../setup/servidor.js'
 
@@ -27,6 +30,125 @@ function enlacePrincipal(nombre) {
     screen.getByRole('navigation', { name: 'Principal' }),
   ).getByRole('link', { name: nombre })
 }
+
+test('conserva cada tecla mientras el router todavía tiene pendiente la búsqueda', async () => {
+  const confirmar = Promise.withResolvers()
+  const usuario = userEvent.setup()
+
+  function EsperarBusqueda() {
+    const { search } = useLocation()
+    if (new URLSearchParams(search).has('q')) use(confirmar.promise)
+    return <CatalogoEntrenamientos />
+  }
+
+  window.history.replaceState(null, '', '/#/entrenamientos?categoria=fuerza')
+  render(
+    <StrictMode>
+      <HashRouter>
+        <Routes>
+          <Route element={<LayoutPrincipal />}>
+            <Route
+              path="entrenamientos"
+              element={
+                <Suspense fallback={null}>
+                  <EsperarBusqueda />
+                </Suspense>
+              }
+            />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </StrictMode>,
+  )
+
+  try {
+    await screen.findByText('3 entrenamientos encontrados')
+    const campo = screen.getByRole('searchbox')
+    const entradas = window.history.length
+    await act(async () => {
+      await usuario.type(campo, 'funcional')
+    })
+    expect(campo).toHaveValue('funcional')
+    expect(window.location.hash).toBe(
+      '#/entrenamientos?categoria=fuerza&q=funcional',
+    )
+    expect(window.history.length).toBe(entradas)
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '3 entrenamientos encontrados',
+    )
+    await act(async () => {
+      await usuario.selectOptions(
+        screen.getByRole('combobox', { name: 'Dificultad' }),
+        'intermedia',
+      )
+      await usuario.type(campo, 'x')
+      await usuario.keyboard('{Backspace}')
+    })
+    expect(campo).toHaveValue('funcional')
+    expect(window.location.hash).toBe(
+      '#/entrenamientos?categoria=fuerza&q=funcional&dificultad=intermedia',
+    )
+  } finally {
+    await act(async () => confirmar.resolve())
+  }
+
+  expect(screen.getByRole('searchbox')).toHaveValue('funcional')
+  expect(resultados()).toHaveLength(1)
+  expect(
+    screen.getByRole('heading', { name: 'Fuerza funcional' }),
+  ).toBeVisible()
+})
+
+test('sincroniza espacios, acentos, Backspace y borrado del campo sin repetir la consulta REST', async () => {
+  let solicitudes = 0
+  servidor.events.on('request:start', contarCatalogo)
+  function contarCatalogo({ request }) {
+    if (request.url === catalogo) solicitudes++
+  }
+
+  try {
+    const usuario = abrir(
+      '/entrenamientos?categoria=fuerza&dificultad=intermedia&duracion=mas-de-30',
+    )
+    await screen.findByText('1 entrenamiento encontrado')
+    const campo = screen.getByRole('searchbox')
+    const solicitudesIniciales = solicitudes
+    const entradas = window.history.length
+    await usuario.type(campo, 'TRACCIÓN')
+    expect(campo).toHaveValue('TRACCIÓN')
+    expect(
+      screen.getByRole('heading', { name: 'Fuerza funcional' }),
+    ).toBeVisible()
+    expect(
+      new URLSearchParams(window.location.hash.split('?')[1]).get('q'),
+    ).toBe('TRACCIÓN')
+    await usuario.clear(campo)
+    await usuario.type(campo, 'FUERZA FUNCIONALX')
+    expect(
+      screen.getByRole('heading', { name: 'Sin coincidencias' }),
+    ).toBeVisible()
+    await usuario.keyboard('{Backspace}')
+    expect(campo).toHaveValue('FUERZA FUNCIONAL')
+    expect(window.location.hash).toBe(
+      '#/entrenamientos?categoria=fuerza&dificultad=intermedia&duracion=mas-de-30&q=FUERZA+FUNCIONAL',
+    )
+    expect(resultados()).toHaveLength(1)
+    expect(
+      screen.getByRole('heading', { name: 'Fuerza funcional' }),
+    ).toBeVisible()
+    await usuario.clear(campo)
+    expect(campo).toHaveValue('')
+    expect(window.location.hash).toBe(
+      '#/entrenamientos?categoria=fuerza&dificultad=intermedia&duracion=mas-de-30',
+    )
+    expect(resultados()).toHaveLength(1)
+    expect(window.history.length).toBe(entradas)
+    expect(solicitudesIniciales).toBeGreaterThan(0)
+    expect(solicitudes).toBe(solicitudesIniciales)
+  } finally {
+    servidor.events.removeListener('request:start', contarCatalogo)
+  }
+})
 
 test('conserva los cuatro filtros al ir a Inicio y regresar desde la navegación principal', async () => {
   const usuario = abrir('/entrenamientos')
