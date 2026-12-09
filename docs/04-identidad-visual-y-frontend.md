@@ -198,6 +198,16 @@ El usuario confirmó el cierre funcional y visual de Fase 3A, incluidas 3A.1 y 3
 
 La cobertura consolidada fue 100 % en sentencias, funciones y líneas, y 98,13 % en ramas. ESLint, Prettier y la compilación aprobaron. El lockfile conservó el objeto Git indicado arriba.
 
-## Siguiente etapa
+## Extensión de la identidad en Fase 3B
 
-La ficha definitiva puede leer el ID de la ruta y consumir el servicio GraphQL existente mediante una consulta cancelable. Conviene conservar el retorno con filtros y mantener diferenciadas la carga, la ausencia de ID, la respuesta inválida, el fallo de red y los errores GraphQL. La estimación de calorías y los ejercicios pertenecen a esa ficha.
+La ruta `#/entrenamientos/:id` muestra la ficha GraphQL. El catálogo y la navegación descritos en Fase 3A siguen proporcionando el origen y la última búsqueda para su enlace de regreso.
+
+`IndicadorDificultad.jsx` muestra tres barras SVG ascendentes sobre una base común. La forma, dimensiones y posición son las mismas en los tres niveles. Se oculta el SVG del árbol accesible porque el nombre de la dificultad se muestra en texto en la misma tarjeta. La tarjeta usa fondo blanco y texto carbón.
+
+| Nivel        | Barras activas | Token de relleno                  | Valor     |
+| ------------ | -------------- | --------------------------------- | --------- |
+| Principiante | 1              | `--color-dificultad-principiante` | `#25834D` |
+| Intermedia   | 2              | `--color-dificultad-intermedia`   | `#C46A16` |
+| Avanzada     | 3              | `--color-dificultad-avanzada`     | `#C03939` |
+
+Las barras inactivas tienen relleno transparente y contorno `--color-dificultad-contorno` (`#778593`). Estos cuatro tokens son propios de la escala de dificultad. [Ficha y validación de Fase 3B](05-fichas-de-entrenamiento-y-graphql.md)

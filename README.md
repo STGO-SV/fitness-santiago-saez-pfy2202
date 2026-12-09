@@ -1,12 +1,12 @@
 # VitaFit
 
-Proyecto de Desarrollo Frontend II (PFY2202), Experiencia 3, Semana 8, Forma B. La aplicación permitirá consultar entrenamientos y registrar y seguir planes de ejercicio. La fase actual incorpora la capa de datos de entrenamientos y sus contratos simulados.
+Proyecto de Desarrollo Frontend II (PFY2202), Experiencia 3, Semana 8, Forma B. VitaFit permite buscar entrenamientos en un catálogo REST y consultar fichas individuales mediante GraphQL. Los dos servicios se simulan con MSW.
 
 ## Requisitos e instalación
 
 - Node.js 24 y npm.
 - Google Chrome para ejecutar Cypress.
-- React, React Router, Vite, Jest, React Testing Library, MSW, GraphQL, Cypress, ESLint y Prettier. React Router queda instalado para la etapa de navegación.
+- React, React Router, Vite, Jest, React Testing Library, MSW, GraphQL, Cypress, ESLint y Prettier.
 
 ```sh
 npm ci
@@ -39,7 +39,7 @@ Los informes de Jest se generan en `coverage/` y el lanzador de Cypress conserva
 
 ## Estado de desarrollo
 
-VitaFit muestra una página de inicio y un catálogo de doce entrenamientos consultado mediante REST y MSW. El catálogo permite combinar búsqueda, categoría, dificultad y duración. HashRouter conserva los filtros en la URL y ofrece rutas provisionales para las fichas y el plan personal. El servicio GraphQL está validado para la próxima fase de detalle.
+El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cada ficha muestra metadatos y los ejercicios devueltos por GraphQL en el orden indicado por el servicio. El enlace de regreso recupera los filtros del catálogo de origen. La sección Mi plan presenta una pantalla informativa.
 
 [Auditoría y línea base](docs/01-auditoria-y-linea-base.md)
 
@@ -48,3 +48,5 @@ VitaFit muestra una página de inicio y un catálogo de doce entrenamientos cons
 [Modelo de datos y contratos API](docs/03-modelo-de-datos-y-contratos-api.md)
 
 [Identidad visual y frontend](docs/04-identidad-visual-y-frontend.md)
+
+[Fichas de entrenamiento e integración GraphQL](docs/05-fichas-de-entrenamiento-y-graphql.md)
