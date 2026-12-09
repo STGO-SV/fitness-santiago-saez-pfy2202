@@ -1,6 +1,6 @@
 # Identidad visual y frontend de VitaFit
 
-PFY2202 · Semana 8 · Forma B · Fases 3A y 3A.1
+PFY2202 · Semana 8 · Forma B · Fases 3A a 3A.2
 
 ## Marca y recursos
 
@@ -56,7 +56,7 @@ El worker se inicia antes de renderizar React, con la misma URL y ámbito de pro
 
 En el commit de referencia `ff9457ff9fccec7b2e0c9d94b97d917645b1b3f4`, la prueba de regresión reprodujo la pérdida de los cuatro filtros al pasar por Inicio. El enlace fijo del encabezado volvía a `#/entrenamientos` y el catálogo interpretaba esa URL como una búsqueda vacía. En la misma línea base, la prueba de Atrás, Adelante y retorno desde una ficha abierta mediante una tarjeta aprobó.
 
-`LayoutPrincipal` sigue montado al cambiar de página y toma una copia en memoria de los cuatro filtros válidos cada vez que se visita una URL del listado. El encabezado y el pie usan el enlace calculado por el layout, y las páginas hijas lo reciben mediante el contexto de `Outlet`. El catálogo lee los filtros efectivos de la URL. El estado de React solo construye destinos de enlaces y dura lo que dure la aplicación montada.
+`LayoutPrincipal` sigue montado al cambiar de página y toma una copia en memoria de los cuatro filtros válidos cada vez que se visita una URL del listado. El encabezado y el pie usan el enlace calculado por el layout, y las páginas hijas lo reciben mediante el contexto de `Outlet`. El catálogo lee los filtros efectivos de la URL. La copia del layout sirve para construir destinos de enlaces y dura lo que dure la aplicación montada.
 
 | Acción                                                                   | Resultado esperado                                                                                                                                                                                     |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -130,6 +130,69 @@ Para completar Cypress en PowerShell de Windows desde la raíz del proyecto, usa
 $env:E2E_PORT = '4187'
 npm.cmd run test:quality
 ```
+
+## Fase 3A.2 · Escritura y sincronización con la URL
+
+### Evidencia y causa
+
+La validación de `1b9dba7` en Windows terminó con 54/54 casos Jest y 2/3 Cypress. Con Fuerza seleccionada, Cypress escribió `funcional` y agotó la espera del contador en `catalogo.cy.js:34:65`. La captura registró tres tarjetas, el campo con `l` y la URL con `q=l`, antes de pulsar Inicio. El resultado se repitió al detener Vite Preview independiente. El informe y la captura se conservaron localmente en `test-results/fase-3a-2/`.
+
+El campo controlado tomaba su valor de `leerFiltros(parametros)`. Su manejador copiaba los parámetros del último render y pedía a React Router reemplazar la entrada con `q`. El historial podía contener ya la nueva URL mientras `HashRouter` aún tenía pendiente el render de esa ubicación mediante una transición. React restauraba el campo a partir de su prop anterior y la siguiente tecla podía partir de ese valor. Cambiar solo a la forma funcional de `setSearchParams` no habría resuelto la restauración del campo. En el router instalado, el callback también recibe una copia de los parámetros del último render.
+
+La prueba diagnóstica retuvo deliberadamente la confirmación de la URL con Suspense, usando el enrutador y el catálogo reales en jsdom. La escritura consecutiva con `userEvent` falló tanto en `ff9457f` como en `1b9dba7`. El campo quedó vacío mientras la transición permanecía suspendida en jsdom. Chrome registró `l` al terminar la escritura real. El código que vinculaba el campo a la URL se incorporó en `9d19714`, durante Fase 3A. El catálogo, los filtros y `HashRouter` coinciden entre las dos revisiones estudiadas.
+
+`LayoutPrincipal` añadía una segunda ejecución de su propia función de render cuando cambiaba la búsqueda recordada. Ese estado construye los enlaces. La clave del encabezado usa solo el pathname, el campo y sus ancestros carecen de claves ligadas a la búsqueda y la prueba conserva el mismo campo durante la escritura. La consulta REST depende del montaje o de un reintento. El contador de solicitudes en MSW permaneció igual durante la edición y el borrado del campo.
+
+### Corrección y regresión
+
+`CatalogoEntrenamientos` usa `useOptimistic` para que los controles reflejen la edición de inmediato. Cada cambio copia los parámetros de la edición más reciente, preserva los demás filtros y actualiza la URL en la misma transición. Los resultados y el enlace de retorno de la ficha se calculan con los parámetros confirmados por el router. Al asentarse la transición, la URL vuelve a alimentar también los controles. Una entrada externa y Atrás o Adelante aportan sus propios parámetros. Los cambios de categoría desde Inicio y la limpieza explícita conservan el comportamiento establecido. Escribir sigue reemplazando la entrada actual.
+
+Se mantuvieron los 54 casos Jest y los tres casos Cypress previos. Se añadieron dos casos RTL con escritura real de `userEvent`. Cubren pulsaciones y cambios de filtro durante una transición pendiente, la conservación de la edición más reciente, espacios, mayúsculas, acentos, Backspace, borrado, historial y el número de solicitudes REST. El caso Cypress ampliado exige `funcional` tanto en el campo como en `q`, conserva `categoria=fuerza` y exige una sola tarjeta, titulada Fuerza funcional, antes de probar Inicio, Mi plan, menú móvil y recarga mediante el service worker y REST existentes.
+
+### Rendimiento de la suite de interfaz
+
+En las ejecuciones previas de Windows, la suite pasó de 6,797 s a 12,475 s y el total Jest de 11,914 s a 18,489 s. Para controlar la comparación, se alternaron tres ejecuciones seriales por revisión, con Node 24.11.0, la misma instalación de Jest y las opciones `--runInBand --runTestsByPath tests/integration/interfaz.test.jsx --verbose`. Se guardaron los tiempos individuales en JSON. Para evitar interferencia con MSW en este entorno, se retiró `NODE_USE_ENV_PROXY` solo del proceso de validación.
+
+| Revisión  | Casos | Ejecuciones de la suite, en s | Mediana, en s | Mediana de la suma de los seis casos comunes, en s |
+| --------- | ----- | ----------------------------- | ------------- | -------------------------------------------------- |
+| `ff9457f` | 6     | 10,441 / 9,889 / 9,320        | 9,889         | 3,339                                              |
+| `1b9dba7` | 15    | 15,074 / 14,318 / 13,686      | 14,318        | 2,961                                              |
+| Fase 3A.2 | 17    | 17,498 / 17,353 / 15,985      | 17,353        | 3,139                                              |
+
+| Caso de interfaz                                         | `ff9457f` (ms) | `1b9dba7` (ms) | Fase 3A.2 (ms) |
+| -------------------------------------------------------- | -------------- | -------------- | -------------- |
+| Escritura con transición pendiente                       | —              | —              | 767            |
+| Espacios, acentos, Backspace, borrado y solicitudes REST | —              | —              | 1111           |
+| Cuatro filtros al volver desde Inicio                    | —              | 1114           | 914            |
+| Regreso desde Mi plan con menú móvil                     | —              | 464            | 483            |
+| CTA, pie y cambio de categoría                           | —              | 655            | 643            |
+| Limpiar filtros                                          | —              | 531            | 634            |
+| Restablecer filtros                                      | —              | 728            | 915            |
+| URL directa filtrada y valores inválidos                 | —              | 197            | 208            |
+| URL directa sin filtros                                  | —              | 245            | 211            |
+| Atrás y Adelante entre combinaciones                     | —              | 749            | 880            |
+| Retorno de ficha abierta desde el catálogo o por URL     | —              | 278            | 302            |
+| Indicadores REST, categoría y retorno de ficha           | 799            | 419            | 428            |
+| Enlace de salto y menú con teclado                       | 410            | 409            | 428            |
+| Ruta desconocida y vuelta a Inicio                       | 100            | 85             | 85             |
+| Parámetros inválidos y combinación de filtros            | 1803           | 1818           | 1991           |
+| Carga inicial y catálogo vacío                           | 58             | 58             | 48             |
+| Error REST y reintento                                   | 155            | 140            | 141            |
+
+Los nueve casos añadidos en Fase 3A.1 sumaron una mediana de 5,011 s en esa revisión, mientras que los seis casos compartidos bajaron de 3,339 s a 2,961 s. El caso más largo repite búsquedas, selecciones y limpiezas con `userEvent`. Las esperas del conjunto sincronizan respuestas MSW o navegación. La única llamada explícita a `waitFor` comprueba que desaparezca la alerta tras el reintento, un caso de 140 ms en Fase 3A.1. Los cambios de sección pueden montar de nuevo la consulta. Escribir en el catálogo mantiene la consulta existente. Los datos atribuyen el incremento observado principalmente a la ampliación de escenarios y no muestran una causa de rendimiento común con la pérdida de caracteres.
+
+### Validación de Fase 3A.2
+
+| Comprobación                                       | Resultado                                                                                                                                                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Jest, RTL y MSW                                    | 56/56 casos en nueve suites. Se conservaron los 54 casos previos y aprobaron las dos regresiones nuevas.                                                                                                                       |
+| Cobertura global                                   | Sentencias 100 %, funciones 100 %, líneas 100 % y ramas 98,13 %. Se mantuvo el umbral del 90 %.                                                                                                                                |
+| ESLint, Prettier, compilación y `git diff --check` | Aprobados.                                                                                                                                                                                                                     |
+| `test:quality`                                     | Vite Preview respondió. Cypress 16.4.0 no estaba disponible en la caché aislada del proceso.                                                                                                                                   |
+| Cypress con la instalación de Windows              | El lanzador localizó Cypress 16.4.0 y su verificación existente, pero no generó un informe nuevo. La ejecución por CLI terminó con código `2147483651` (`0x80000003`). Queda pendiente confirmar el 3/3 en Chrome.             |
+| Integridad                                         | Lockfile idéntico a `1b9dba7`, con objeto Git `d95b0864768182e3d2b61f5bf9d19485f0eb6182`. La comparación confirma que el manifiesto, los contratos, los datos, los estilos y la configuración de Cypress y MSW se conservaron. |
+
+La última ejecución con resultados Cypress en Windows corresponde a Fase 3A.1 y contiene el fallo anterior a esta corrección. Desde PowerShell de Windows, en la raíz del proyecto, `npm.cmd run test:quality` valida todo el conjunto. `npm.cmd run test:e2e:preview` compila y ejecuta los tres casos si solo se necesita confirmar Cypress. Si el puerto por defecto está ocupado, el script admite `$env:E2E_PORT = '4187'` antes de cualquiera de los comandos.
 
 ## Siguiente etapa
 
