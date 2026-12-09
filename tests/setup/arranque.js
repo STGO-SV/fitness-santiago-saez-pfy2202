@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals'
 import { act } from '@testing-library/react'
 import { createRoot } from 'react-dom/client'
+import './servidor.js'
 
 export async function probarArranque(comprobar) {
   const worker = Promise.withResolvers()
