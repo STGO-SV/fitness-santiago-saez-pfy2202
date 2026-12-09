@@ -39,10 +39,12 @@ Los informes de Jest se generan en `coverage/` y el lanzador de Cypress conserva
 
 ## Estado de desarrollo
 
-El arranque muestra VitaFit y activa MSW en la ruta correspondiente al entorno. Los servicios consultan un catálogo de doce entrenamientos por REST y obtienen sus detalles por GraphQL. Jest comprueba los contratos, la cancelación y los errores mediante handlers compartidos con el navegador. El catálogo visual, las fichas, el plan personal y los cuatro flujos E2E corresponden a fases posteriores.
+VitaFit muestra una página de inicio y un catálogo de doce entrenamientos consultado mediante REST y MSW. El catálogo permite combinar búsqueda, categoría, dificultad y duración. HashRouter conserva los filtros en la URL y ofrece rutas provisionales para las fichas y el plan personal. El servicio GraphQL está validado para la próxima fase de detalle.
 
 [Auditoría y línea base](docs/01-auditoria-y-linea-base.md)
 
 [Auditoría de dependencias](docs/02-auditoria-de-seguridad.md)
 
 [Modelo de datos y contratos API](docs/03-modelo-de-datos-y-contratos-api.md)
+
+[Identidad visual y frontend](docs/04-identidad-visual-y-frontend.md)

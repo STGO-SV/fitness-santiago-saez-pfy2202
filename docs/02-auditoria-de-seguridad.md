@@ -88,3 +88,7 @@ La evaluación se limita al lockfile, a los avisos disponibles y a la arquitectu
 ### Regresión, reproducibilidad y publicación
 
 Santiago informó la aprobación de calidad integrada en Windows tras las tres intervenciones. Codex comprobó los resultados originales de **38/38 en siete suites de Jest**, **1/1 en Cypress** y **100 %** en las cuatro métricas de cobertura. También ejecutó `git diff --check`, `npm ls --all --json` y la revisión de la política de scripts. La validación independiente corresponde a `git archive HEAD` del cierre documental. La publicación queda condicionada a esa comprobación. La consulta a GitHub desde la sesión de Codex devolvió un error de DNS, por lo que la coincidencia remota y el run de Linux requieren confirmación posterior.
+
+### Confirmación posterior del cierre
+
+Santiago confirmó la publicación de `3bf98cab728f72f55f535db839a3bae83f0c6db1`. Los informes de la extracción independiente registran `npm ci=0`, `install-scripts=0` y `test:quality=0`. El SHA-256 del lockfile coincide antes y después de instalar: `5030e58e9c53ba82d4dc98774145206d401d59f96ce8e62dc8d607349468ceb5`. La calidad integrada verificó 38/38 Jest y 1/1 Cypress en Chrome. La consulta de Fase 3A a GitHub volvió a fallar por DNS y el workflow de ese commit sigue pendiente de verificación independiente.
