@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import Icono from '../ui/Icono.jsx'
 
-export default function Encabezado() {
+export default function Encabezado({ catalogo }) {
   const [abierto, setAbierto] = useState(false)
   const boton = useRef(null)
 
@@ -51,7 +51,7 @@ export default function Encabezado() {
           <NavLink to="/" end onClick={cerrarMenu}>
             Inicio
           </NavLink>
-          <NavLink to="/entrenamientos" onClick={cerrarMenu}>
+          <NavLink to={catalogo} onClick={cerrarMenu}>
             Entrenamientos
           </NavLink>
           <NavLink to="/mi-plan" onClick={cerrarMenu}>

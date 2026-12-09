@@ -38,6 +38,17 @@ export function leerFiltros(parametros) {
   }
 }
 
+export function buscarFiltrosValidos(busquedaUrl) {
+  const { busqueda, categoria, dificultad, duracion } = leerFiltros(
+    new URLSearchParams(busquedaUrl),
+  )
+  return new URLSearchParams(
+    Object.entries({ q: busqueda, categoria, dificultad, duracion }).filter(
+      ([, valor]) => valor !== '',
+    ),
+  ).toString()
+}
+
 export function filtrarEntrenamientos(
   entrenamientos,
   { busqueda, categoria, dificultad, duracion },

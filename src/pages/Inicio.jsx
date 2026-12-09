@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import Icono from '../components/ui/Icono.jsx'
 import EstadoConsulta from '../components/ui/EstadoConsulta.jsx'
 import { useEntrenamientos } from '../hooks/useEntrenamientos.js'
@@ -6,6 +6,7 @@ import { categorias } from '../utils/catalogo.js'
 
 export default function Inicio() {
   const consulta = useEntrenamientos()
+  const catalogo = useOutletContext()
 
   return (
     <>
@@ -19,7 +20,7 @@ export default function Inicio() {
               resistencia. Encuentra una rutina que encaje con tu tiempo y tu
               nivel.
             </p>
-            <Link to="/entrenamientos" className="boton boton-acento">
+            <Link to={catalogo} className="boton boton-acento">
               Explorar entrenamientos <Icono nombre="flecha" />
             </Link>
           </div>

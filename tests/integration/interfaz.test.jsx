@@ -22,6 +22,194 @@ function abrir(ruta = '/') {
   return userEvent.setup()
 }
 
+function enlacePrincipal(nombre) {
+  return within(
+    screen.getByRole('navigation', { name: 'Principal' }),
+  ).getByRole('link', { name: nombre })
+}
+
+test('conserva los cuatro filtros al ir a Inicio y regresar desde la navegación principal', async () => {
+  const usuario = abrir('/entrenamientos')
+  await screen.findByText('12 entrenamientos encontrados')
+  await usuario.selectOptions(
+    screen.getByRole('combobox', { name: 'Categoría' }),
+    'fuerza',
+  )
+  await usuario.selectOptions(
+    screen.getByRole('combobox', { name: 'Dificultad' }),
+    'intermedia',
+  )
+  await usuario.selectOptions(
+    screen.getByRole('combobox', { name: 'Duración' }),
+    'mas-de-30',
+  )
+  const entradasAntesDeEscribir = window.history.length
+  await usuario.type(screen.getByRole('searchbox'), 'TRACCION')
+  expect(window.history.length).toBe(entradasAntesDeEscribir)
+  expect(resultados()).toHaveLength(1)
+
+  await usuario.click(enlacePrincipal('Inicio'))
+  expect(
+    screen.getByRole('heading', { name: 'El cambio empieza contigo' }),
+  ).toBeVisible()
+  await usuario.click(enlacePrincipal('Entrenamientos'))
+
+  const [, busqueda] = window.location.hash.split('?')
+  expect(Object.fromEntries(new URLSearchParams(busqueda))).toEqual({
+    q: 'TRACCION',
+    categoria: 'fuerza',
+    dificultad: 'intermedia',
+    duracion: 'mas-de-30',
+  })
+  expect(await screen.findByText('1 entrenamiento encontrado')).toBeVisible()
+  expect(screen.getByRole('searchbox')).toHaveValue('TRACCION')
+  const entradasAntesDeVolverAClicar = window.history.length
+  await usuario.click(enlacePrincipal('Entrenamientos'))
+  expect(window.history.length).toBe(entradasAntesDeVolverAClicar)
+})
+
+test('recupera la categoría al volver de Mi plan mediante el menú móvil', async () => {
+  const usuario = abrir('/entrenamientos')
+  await screen.findByText('12 entrenamientos encontrados')
+  await usuario.selectOptions(
+    screen.getByRole('combobox', { name: 'Categoría' }),
+    'fuerza',
+  )
+  const abrirMenu = () =>
+    usuario.click(screen.getByRole('button', { name: 'Menú' }))
+
+  await abrirMenu()
+  await usuario.click(enlacePrincipal('Mi plan'))
+  expect(screen.getByRole('heading', { name: 'Mi plan' })).toBeVisible()
+  await abrirMenu()
+  await usuario.click(enlacePrincipal('Entrenamientos'))
+
+  expect(await screen.findByText('3 entrenamientos encontrados')).toBeVisible()
+  expect(screen.getByRole('combobox', { name: 'Categoría' })).toHaveValue(
+    'fuerza',
+  )
+  expect(screen.getByRole('button', { name: 'Menú' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+})
+
+test('el CTA y el pie recuperan la búsqueda, y una categoría de Inicio inicia otra selección', async () => {
+  const usuario = abrir('/entrenamientos?categoria=fuerza&q=funcional')
+  await screen.findByText('1 entrenamiento encontrado')
+  await usuario.click(enlacePrincipal('Inicio'))
+  await usuario.click(
+    screen.getByRole('link', { name: 'Explorar entrenamientos' }),
+  )
+  await screen.findByText('1 entrenamiento encontrado')
+  await usuario.click(enlacePrincipal('Inicio'))
+  await usuario.click(
+    within(screen.getByRole('navigation', { name: 'Pie de página' })).getByRole(
+      'link',
+      { name: 'Entrenamientos' },
+    ),
+  )
+  await screen.findByText('1 entrenamiento encontrado')
+
+  await usuario.click(enlacePrincipal('Inicio'))
+  await usuario.click(screen.getByRole('link', { name: /Cardio Pon/ }))
+  await screen.findByText('3 entrenamientos encontrados')
+  expect(window.location.hash).toBe('#/entrenamientos?categoria=cardio')
+  expect(screen.getByRole('searchbox')).toHaveValue('')
+  await usuario.click(enlacePrincipal('Inicio'))
+  await usuario.click(enlacePrincipal('Entrenamientos'))
+  await screen.findByText('3 entrenamientos encontrados')
+  expect(window.location.hash).toBe('#/entrenamientos?categoria=cardio')
+})
+
+test.each([
+  ['Limpiar filtros', 'funcional'],
+  ['Restablecer filtros', 'sin resultado posible'],
+])('%s borra también los filtros recordados', async (accion, busqueda) => {
+  const usuario = abrir('/entrenamientos?categoria=fuerza')
+  await screen.findByText('3 entrenamientos encontrados')
+  await usuario.type(screen.getByRole('searchbox'), busqueda)
+  await usuario.click(screen.getByRole('button', { name: accion }))
+  await usuario.click(enlacePrincipal('Inicio'))
+  await usuario.click(enlacePrincipal('Entrenamientos'))
+
+  expect(await screen.findByText('12 entrenamientos encontrados')).toBeVisible()
+  expect(window.location.hash).toBe('#/entrenamientos')
+  expect(screen.getByRole('searchbox')).toHaveValue('')
+})
+
+test('una URL directa filtrada prevalece, conserva su texto y recuerda solo filtros válidos', async () => {
+  const ruta =
+    '/entrenamientos?categoria=fuerza&dificultad=invalida&duracion=mas-de-30'
+  const usuario = abrir(ruta)
+  await screen.findByText('3 entrenamientos encontrados')
+  expect(window.location.hash).toBe('#' + ruta)
+  expect(screen.getByRole('combobox', { name: 'Dificultad' })).toHaveValue('')
+  await usuario.click(enlacePrincipal('Inicio'))
+  await usuario.click(enlacePrincipal('Entrenamientos'))
+  await screen.findByText('3 entrenamientos encontrados')
+  expect(window.location.hash).toBe(
+    '#/entrenamientos?categoria=fuerza&duracion=mas-de-30',
+  )
+})
+
+test('una URL directa sin filtros muestra el catálogo completo aunque hubiese una selección anterior', async () => {
+  const usuario = abrir('/entrenamientos?categoria=fuerza')
+  await screen.findByText('3 entrenamientos encontrados')
+  await usuario.click(enlacePrincipal('Inicio'))
+  await act(async () => {
+    window.location.hash = '#/entrenamientos'
+  })
+  expect(await screen.findByText('12 entrenamientos encontrados')).toBeVisible()
+  expect(window.location.hash).toBe('#/entrenamientos')
+  expect(screen.getByRole('combobox', { name: 'Categoría' })).toHaveValue('')
+})
+
+test('Atrás y Adelante recuperan cada combinación tal como quedó en el historial', async () => {
+  const usuario = abrir('/entrenamientos?categoria=fuerza')
+  await screen.findByText('3 entrenamientos encontrados')
+  await usuario.type(screen.getByRole('searchbox'), 'funcional')
+  await usuario.click(enlacePrincipal('Inicio'))
+  await usuario.click(screen.getByRole('link', { name: /Cardio Pon/ }))
+  await screen.findByText('3 entrenamientos encontrados')
+
+  await act(async () => window.history.back())
+  await screen.findByRole('heading', { name: 'El cambio empieza contigo' })
+  await act(async () => window.history.back())
+  await screen.findByText('1 entrenamiento encontrado')
+  expect(window.location.hash).toBe(
+    '#/entrenamientos?categoria=fuerza&q=funcional',
+  )
+
+  await act(async () => window.history.forward())
+  await screen.findByRole('heading', { name: 'El cambio empieza contigo' })
+  await act(async () => window.history.forward())
+  await screen.findByText('3 entrenamientos encontrados')
+  expect(window.location.hash).toBe('#/entrenamientos?categoria=cardio')
+})
+
+test('la ficha conserva su enlace de origen y usa la búsqueda recordada cuando se abre por URL', async () => {
+  const ruta = '/entrenamientos?categoria=fuerza&q=funcional'
+  const usuario = abrir(ruta)
+  await screen.findByText('1 entrenamiento encontrado')
+  await usuario.click(
+    screen.getByRole('link', { name: 'Ver entrenamiento: Fuerza funcional' }),
+  )
+  const enlaceDeRetorno = () =>
+    screen.getByRole('link', { name: 'Volver al catálogo' })
+  expect(enlaceDeRetorno()).toHaveAttribute('href', '#' + ruta)
+  await usuario.click(enlaceDeRetorno())
+  await screen.findByText('1 entrenamiento encontrado')
+
+  await act(async () => {
+    window.location.hash = '#/entrenamientos/fuerza-funcional'
+  })
+  await screen.findByRole('heading', { name: 'Detalle del entrenamiento' })
+  await usuario.click(enlaceDeRetorno())
+  expect(await screen.findByText('1 entrenamiento encontrado')).toBeVisible()
+  expect(screen.getByRole('searchbox')).toHaveValue('funcional')
+})
+
 test('presenta los indicadores REST, navega a una categoría y conserva la selección al regresar desde el detalle', async () => {
   const usuario = abrir()
   const navegacion = within(
