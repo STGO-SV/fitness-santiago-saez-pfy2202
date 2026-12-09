@@ -192,7 +192,11 @@ Los nueve casos añadidos en Fase 3A.1 sumaron una mediana de 5,011 s en esa rev
 | Cypress con la instalación de Windows              | El lanzador localizó Cypress 16.4.0 y su verificación existente, pero no generó un informe nuevo. La ejecución por CLI terminó con código `2147483651` (`0x80000003`). Queda pendiente confirmar el 3/3 en Chrome.             |
 | Integridad                                         | Lockfile idéntico a `1b9dba7`, con objeto Git `d95b0864768182e3d2b61f5bf9d19485f0eb6182`. La comparación confirma que el manifiesto, los contratos, los datos, los estilos y la configuración de Cypress y MSW se conservaron. |
 
-La última ejecución con resultados Cypress en Windows corresponde a Fase 3A.1 y contiene el fallo anterior a esta corrección. Desde PowerShell de Windows, en la raíz del proyecto, `npm.cmd run test:quality` valida todo el conjunto. `npm.cmd run test:e2e:preview` compila y ejecuta los tres casos si solo se necesita confirmar Cypress. Si el puerto por defecto está ocupado, el script admite `$env:E2E_PORT = '4187'` antes de cualquiera de los comandos.
+### Confirmación del usuario en Windows
+
+El usuario confirmó el cierre funcional y visual de Fase 3A, incluidas 3A.1 y 3A.2, para la referencia `154758a`, con la corrección del buscador en `2567e3e`. En Windows aprobaron **3/3 casos Cypress** y **12/12 comprobaciones manuales** de búsqueda y navegación. Con los **56/56 casos Jest, RTL y MSW** ejecutados directamente por Codex, el consolidado es de **59/59 pruebas automatizadas**. Los resultados de Chrome y de la regresión manual son confirmaciones del usuario. Los bloqueos del entorno de Codex quedan como registro de esa ejecución.
+
+La cobertura consolidada fue 100 % en sentencias, funciones y líneas, y 98,13 % en ramas. ESLint, Prettier y la compilación aprobaron. El lockfile conservó el objeto Git indicado arriba.
 
 ## Siguiente etapa
 
