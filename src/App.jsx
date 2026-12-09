@@ -1,6 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router'
 import LayoutPrincipal from './components/layout/LayoutPrincipal.jsx'
 import CatalogoEntrenamientos from './pages/CatalogoEntrenamientos.jsx'
+import DetalleEntrenamiento from './pages/DetalleEntrenamiento.jsx'
 import Inicio from './pages/Inicio.jsx'
 import PaginaInformativa from './pages/PaginaInformativa.jsx'
 
@@ -11,16 +12,7 @@ export default function App() {
         <Route element={<LayoutPrincipal />}>
           <Route index element={<Inicio />} />
           <Route path="entrenamientos" element={<CatalogoEntrenamientos />} />
-          <Route
-            path="entrenamientos/:id"
-            element={
-              <PaginaInformativa
-                titulo="Detalle del entrenamiento"
-                mensaje="Esta ficha está en desarrollo."
-                volver="/entrenamientos"
-              />
-            }
-          />
+          <Route path="entrenamientos/:id" element={<DetalleEntrenamiento />} />
           <Route
             path="mi-plan"
             element={

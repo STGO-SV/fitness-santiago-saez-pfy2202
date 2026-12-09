@@ -1,0 +1,126 @@
+.detalle-encabezado {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.cabecera-detalle .detalle-encabezado p {
+  max-inline-size: 64ch;
+  margin-block-start: 0;
+}
+.detalle-volver {
+  min-block-size: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent);
+  font-weight: 740;
+  text-underline-offset: 0.25em;
+}
+.detalle-volver:focus-visible {
+  outline-color: var(--color-accent);
+}
+.detalle-volver svg {
+  flex: none;
+  transform: rotate(180deg);
+}
+.detalle-categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 740;
+}
+.detalle-categoria .icono-categoria {
+  color: var(--color-primary);
+}
+.detalle-contenido {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-areas: 'resumen' 'ejercicios' 'plan';
+  padding-block: var(--space-5) var(--space-6);
+}
+.detalle-contenido > section {
+  min-inline-size: 0;
+}
+.detalle-contenido h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+.detalle-resumen,
+.detalle-plan,
+.detalle-ejercicio {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.detalle-resumen {
+  grid-area: resumen;
+}
+.detalle-plan {
+  grid-area: plan;
+  align-self: start;
+}
+.detalle-indicadores {
+  display: grid;
+  gap: var(--space-2);
+}
+.detalle-indicadores > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+}
+.detalle-indicadores dt,
+.detalle-nota {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.detalle-indicadores dd {
+  font-size: 1.18rem;
+  font-weight: 790;
+}
+.detalle-indicadores dt svg {
+  display: block;
+  margin-block-end: var(--space-1);
+}
+.detalle-nota {
+  overflow-wrap: anywhere;
+}
+.detalle-ejercicios {
+  display: grid;
+  grid-area: ejercicios;
+  align-content: start;
+  gap: var(--space-3);
+}
+.detalle-lista {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-inline-start: 1.8rem;
+}
+.detalle-lista > li::marker {
+  color: var(--color-text);
+  font-weight: 800;
+}
+.detalle-ejercicio p,
+.detalle-plan p {
+  max-inline-size: 68ch;
+  color: var(--color-text-muted);
+}
+@media (min-width: 35rem) {
+  .detalle-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 62rem) {
+  .detalle-contenido {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.58fr);
+    grid-template-areas: 'ejercicios resumen' 'ejercicios plan';
+    grid-template-rows: auto 1fr;
+    gap: var(--space-5);
+  }
+}

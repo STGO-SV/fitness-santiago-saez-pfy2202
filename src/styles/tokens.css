@@ -10,6 +10,10 @@
   --color-control-border: #778593;
   --color-success: #24634a;
   --color-error: #a52939;
+  --color-dificultad-principiante: #25834d;
+  --color-dificultad-intermedia: #c46a16;
+  --color-dificultad-avanzada: #c03939;
+  --color-dificultad-contorno: #778593;
   --color-focus: #315f9d;
   --color-inverse-muted: #c8d1d8;
   --font-base: system-ui, -apple-system, 'Segoe UI', sans-serif;

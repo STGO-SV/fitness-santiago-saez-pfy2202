@@ -1,15 +1,20 @@
-export default function EstadoConsulta({ estado, reintentar }) {
+export default function EstadoConsulta({
+  estado,
+  reintentar,
+  mensajeCarga = 'Cargando entrenamientos…',
+  mensajeError = 'No pudimos cargar los entrenamientos.',
+}) {
   if (estado === 'carga') {
     return (
       <p className="estado" role="status">
-        Cargando entrenamientos…
+        {mensajeCarga}
       </p>
     )
   }
 
   return (
     <div className="estado estado-error">
-      <p role="alert">No pudimos cargar los entrenamientos.</p>
+      <p role="alert">{mensajeError}</p>
       <button
         type="button"
         className="boton boton-secundario"
