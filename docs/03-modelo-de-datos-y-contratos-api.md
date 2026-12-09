@@ -160,6 +160,10 @@ La compilación incluyó la subruta de producción. En la sesión restringida, `
 
 La ejecución posterior en Windows del 8 de diciembre de 2026 confirmó 38/38 pruebas de Jest y 1/1 de Cypress. Cypress 16.4.0 con Chrome 158.0.8127.109 verificó que VitaFit arrancó con el service worker activo en la subruta de producción. El caso aprobó en el primer intento, con aislamiento activo. Los informes originales de Windows se conservan en `test-results/fase-2/jest-windows.json` y `test-results/fase-2/cypress-windows.json`.
 
+## Regresión tras las mitigaciones
+
+Antes de abrir esta fase, Santiago validó en Windows las mitigaciones registradas en la [auditoría de dependencias](02-auditoria-de-seguridad.md). El resultado fue 38/38 en siete suites Jest y 1/1 en Cypress, con 100 % en las cuatro métricas de cobertura, ESLint sin errores ni advertencias, Prettier aprobado y cero scripts de instalación pendientes. La compilación volvió a informar `index-CahnluFF.js`, 687,03 kB minificados y 241,95 kB gzip. El nombre y los tamaños coinciden con los informados previamente. La verificación independiente y la publicación se registran por separado.
+
 ## Fase 3
 
-La futura interfaz puede usar páginas para catálogo y detalle, filtros en memoria sobre los resúmenes y navegación mediante IDs estables. Los hooks de consulta pueden crear un `AbortController` por solicitud y cancelar al desmontar, al cambiar de ID o al invalidar la consulta. El detalle puede separar los estados de carga, ausencia y error usando los resultados documentados aquí. La auditoría de dependencias indica la revisión que corresponde antes de incorporar React Router.
+La futura interfaz puede usar páginas para catálogo y detalle, filtros en memoria sobre los resúmenes y navegación mediante IDs estables. Los hooks de consulta pueden crear un `AbortController` por solicitud y cancelar al desmontar, al cambiar de ID o al invalidar la consulta. El detalle puede separar los estados de carga, ausencia y error usando los resultados documentados aquí.
