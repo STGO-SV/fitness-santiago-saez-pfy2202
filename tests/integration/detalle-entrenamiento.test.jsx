@@ -195,7 +195,7 @@ test('retorna de una ficha directa al catálogo completo y mantiene Inicio y Mi 
   await screen.findByRole('heading', { name: fuerza.titulo, level: 1 })
   await usuario.click(nav().getByRole('link', { name: 'Mi plan' }))
   expect(
-    screen.getByRole('heading', { name: 'Mi plan', level: 1 }),
+    screen.getByRole('heading', { name: 'Mi plan de entrenamiento', level: 1 }),
   ).toBeVisible()
   await usuario.click(nav().getByRole('link', { name: 'Inicio' }))
   expect(

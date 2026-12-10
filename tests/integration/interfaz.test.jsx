@@ -202,7 +202,9 @@ test('recupera la categoría al volver de Mi plan mediante el menú móvil', asy
 
   await abrirMenu()
   await usuario.click(enlacePrincipal('Mi plan'))
-  expect(screen.getByRole('heading', { name: 'Mi plan' })).toBeVisible()
+  expect(
+    screen.getByRole('heading', { name: 'Mi plan de entrenamiento' }),
+  ).toBeVisible()
   await abrirMenu()
   await usuario.click(enlacePrincipal('Entrenamientos'))
 
@@ -413,7 +415,9 @@ test('el enlace de salto funciona con teclado y el menú responde a Escape y a l
     'aria-expanded',
     'false',
   )
-  expect(screen.getByRole('heading', { name: 'Mi plan' })).toBeVisible()
+  expect(
+    screen.getByRole('heading', { name: 'Mi plan de entrenamiento' }),
+  ).toBeVisible()
   expect(screen.getByRole('main')).toHaveFocus()
 })
 
