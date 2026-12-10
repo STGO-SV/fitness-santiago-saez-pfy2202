@@ -106,7 +106,7 @@ Las 16 pruebas de infraestructura están en `tests/integration/lanzador-e2e.test
 
 La regresión local aprobó 84/84 casos Jest en 13 suites, con 68 funcionales y 16 de infraestructura. ESLint, Prettier, la compilación y `git diff --check` aprobaron. La cobertura y los tamaños de Fase 3B permanecen en los valores de las tablas anteriores.
 
-La revisión automática bloqueó la ejecución integrada del entorno de Codex por posible transmisión de telemetría no verificada a Application Insights. El informe de Windows asociado a `74795fd` se preservó. La ejecución real del lanzador corregido en Chrome queda pendiente.
+La revisión automática bloqueó la ejecución integrada del entorno de Codex por posible transmisión de telemetría no verificada a Application Insights. El usuario ejecutó después el lanzador corregido en Windows y confirmó el código de salida 0. El nuevo informe del 10 de diciembre de 2026, a las 02:00:42 de Chile, registra **5/5 pruebas en tres specs**, con cero fallos, pendientes u omitidos, Cypress 16.4.0 y Chrome 158.0.8127.109. Su huella SHA-256 difiere de la del informe de `74795fd`, que se conservó. El resultado valida en Windows la emisión de evidencia nueva con el lanzador corregido. El consolidado funcional sigue siendo 73/73.
 
 Para validar el lanzador actualizado en PowerShell, ejecutar `npm.cmd run test:e2e:preview` desde la raíz del proyecto. El script usa el puerto 4173 y admite `$env:E2E_PORT = '4187'` si se necesita un puerto disponible. La última línea de confirmación indica cuántas pruebas respalda el informe nuevo.
 
