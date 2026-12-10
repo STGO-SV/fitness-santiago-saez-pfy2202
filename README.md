@@ -39,7 +39,7 @@ Los informes de Jest se generan en `coverage/` y el lanzador de Cypress conserva
 
 ## Estado de desarrollo
 
-El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cada ficha muestra metadatos y los ejercicios devueltos por GraphQL en el orden indicado por el servicio. El enlace de regreso recupera los filtros del catálogo de origen. La sección Mi plan presenta una pantalla informativa.
+El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cada ficha muestra los ejercicios devueltos por GraphQL y permite añadir el entrenamiento a Mi plan. El enlace de regreso conserva el origen y los filtros del catálogo. Mi plan registra el cumplimiento, calcula el progreso y conserva las entradas en el almacenamiento local del navegador.
 
 [Auditoría y línea base](docs/01-auditoria-y-linea-base.md)
 
@@ -50,3 +50,5 @@ El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cad
 [Identidad visual y frontend](docs/04-identidad-visual-y-frontend.md)
 
 [Fichas de entrenamiento e integración GraphQL](docs/05-fichas-de-entrenamiento-y-graphql.md)
+
+[Plan personal y persistencia](docs/06-plan-personal-y-persistencia.md)

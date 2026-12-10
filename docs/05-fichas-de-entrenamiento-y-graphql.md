@@ -110,6 +110,6 @@ La revisión automática bloqueó la ejecución integrada del entorno de Codex p
 
 Para validar el lanzador actualizado en PowerShell, ejecutar `npm.cmd run test:e2e:preview` desde la raíz del proyecto. El script usa el puerto 4173 y admite `$env:E2E_PORT = '4187'` si se necesita un puerto disponible. La última línea de confirmación indica cuántas pruebas respalda el informe nuevo.
 
-## Preparación de Fase 3C
+## Integración con Mi plan
 
-El punto de integración visual es la sección «Mi plan» de la ficha. La implementación futura puede vincular cada entrada del plan con el ID canónico, consultar la ficha mediante el servicio existente y definir criterios para duplicados e IDs que ya no existan antes de añadir persistencia.
+La sección «Mi plan» de la ficha permite incorporar el entrenamiento por su ID canónico. La ficha abierta desde el plan ofrece un regreso contextual. [Modelo y validación de Fase 3C](06-plan-personal-y-persistencia.md)
