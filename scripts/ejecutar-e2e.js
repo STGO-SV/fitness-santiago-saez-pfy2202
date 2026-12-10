@@ -1,7 +1,11 @@
-import { mkdir, writeFile } from 'node:fs/promises'
-import cypress from 'cypress'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import { preview } from 'vite'
 import { rutaProduccion } from '../ruta-produccion.js'
+import { ejecutarConInforme } from './informe-e2e.js'
+
+// Vite puede cerrar el proceso antes de que se resuelva una consulta pendiente.
+process.exitCode = 1
 
 const host = '127.0.0.1'
 const port = Number(process.env.E2E_PORT ?? 4173)
@@ -21,20 +25,26 @@ try {
     )
   }
 
-  const resultado = await cypress.run({
-    testingType: 'e2e',
-    browser: 'chrome',
-    config: { baseUrl },
-  })
-  await mkdir('test-results', { recursive: true })
-  await writeFile(
-    'test-results/cypress-results.json',
-    JSON.stringify(resultado, null, 2) + '\n',
+  const require = createRequire(import.meta.url)
+  const paquete = require.resolve('cypress/package.json')
+  const cli = join(dirname(paquete), 'bin', 'cypress')
+  const informe = await ejecutarConInforme(
+    process.execPath,
+    [
+      cli,
+      'run',
+      '--e2e',
+      '--browser',
+      'chrome',
+      '--config',
+      JSON.stringify({ baseUrl }),
+    ],
+    'test-results',
   )
-  if (resultado.failures) console.error(resultado.message)
-  if (resultado.failures || resultado.totalFailed || !resultado.totalTests) {
-    process.exitCode = 1
-  }
+  console.log(
+    `Cypress confirmó ${informe.totalPassed}/${informe.totalTests} pruebas en un informe nuevo.`,
+  )
 } finally {
   await servidor.close()
 }
+process.exitCode = 0

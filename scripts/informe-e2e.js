@@ -1,0 +1,95 @@
+import { spawn } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+
+export const variableInforme = 'VITAFIT_E2E_REPORT'
+
+export function esperarProceso(hijo) {
+  return new Promise((resolver, rechazar) => {
+    hijo.once('error', (cause) => {
+      rechazar(new Error('No se pudo iniciar Cypress.', { cause }))
+    })
+    hijo.once('close', (codigo, senal) => {
+      if (codigo === 0 && !senal) {
+        resolver()
+        return
+      }
+      const motivo = senal
+        ? `señal ${senal}`
+        : Number.isInteger(codigo)
+          ? `código ${codigo} (0x${(codigo >>> 0).toString(16).toUpperCase()})`
+          : 'sin código de retorno'
+      rechazar(new Error(`Cypress terminó con ${motivo}.`))
+    })
+  })
+}
+
+async function leerInforme(ruta) {
+  let informe
+  try {
+    informe = JSON.parse(await readFile(ruta, 'utf8'))
+  } catch (cause) {
+    throw new Error('Cypress no generó un informe nuevo y legible.', { cause })
+  }
+
+  const {
+    totalTests,
+    totalPassed,
+    totalFailed,
+    totalPending,
+    totalSkipped,
+    runs,
+  } = informe ?? {}
+  const conteos = [totalPassed, totalFailed, totalPending, totalSkipped]
+  const estados = ['passed', 'failed', 'pending', 'skipped']
+  if (
+    !conteos.every((valor) => Number.isSafeInteger(valor) && valor >= 0) ||
+    totalTests !== conteos.reduce((suma, valor) => suma + valor, 0) ||
+    !Array.isArray(runs) ||
+    runs.some((run) => !Array.isArray(run?.tests))
+  ) {
+    throw new Error('El informe de Cypress tiene una estructura inválida.')
+  }
+  const pruebas = runs.flatMap((run) => run.tests)
+  if (
+    totalFailed ||
+    runs.some((run) => run.error) ||
+    pruebas.some((prueba) => prueba?.state === 'failed')
+  ) {
+    throw new Error('El informe de Cypress registra fallos.')
+  }
+  if (
+    pruebas.length !== totalTests ||
+    estados.some(
+      (estado, indice) =>
+        pruebas.filter((prueba) => prueba?.state === estado).length !==
+        conteos[indice],
+    )
+  ) {
+    throw new Error(
+      'El informe de Cypress tiene un conteo de pruebas incoherente.',
+    )
+  }
+  if (!totalPassed)
+    throw new Error('Cypress no ejecutó ninguna prueba aprobada.')
+  return informe
+}
+
+export async function ejecutarConInforme(ejecutable, argumentos, directorio) {
+  const destino = resolve(directorio)
+  await mkdir(destino, { recursive: true })
+  const temporal = await mkdtemp(join(destino, 'cypress-'))
+  const ruta = join(temporal, 'cypress-results.json')
+  try {
+    const hijo = spawn(ejecutable, argumentos, {
+      stdio: ['ignore', 'inherit', 'inherit'],
+      env: { ...process.env, [variableInforme]: ruta },
+    })
+    await esperarProceso(hijo)
+    const informe = await leerInforme(ruta)
+    await rename(ruta, join(destino, 'cypress-results.json'))
+    return informe
+  } finally {
+    await rm(temporal, { recursive: true, force: true })
+  }
+}
