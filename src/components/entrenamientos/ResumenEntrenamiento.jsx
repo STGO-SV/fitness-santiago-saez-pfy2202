@@ -33,11 +33,15 @@ export default function ResumenEntrenamiento({
           <dd>{etiquetaDificultad}</dd>
         </div>
         <div>
-          <dt>Calorías estimadas</dt>
+          <dt>
+            <Icono nombre="calorias" /> Calorías estimadas
+          </dt>
           <dd>{caloriasEstimadas} kcal</dd>
         </div>
         <div>
-          <dt>Cantidad de ejercicios</dt>
+          <dt>
+            <Icono nombre="ejercicios" /> Cantidad de ejercicios
+          </dt>
           <dd>{cantidad(ejercicios.length, 'ejercicio', 'ejercicios')}</dd>
         </div>
       </dl>

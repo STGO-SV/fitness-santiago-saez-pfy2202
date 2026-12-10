@@ -107,15 +107,14 @@ export default function Inicio() {
             <article>
               <h3>Consulta los detalles</h3>
               <p>
-                Las fichas con ejercicios y estimaciones estarán disponibles en
-                una próxima etapa.
+                Consulta los ejercicios, sus instrucciones y las estimaciones de
+                cada entrenamiento.
               </p>
             </article>
             <article>
               <h3>Organiza tu plan</h3>
               <p>
-                El plan personal y el registro de entrenamientos están en
-                desarrollo.
+                Añade entrenamientos a Mi plan y registra los que completes.
               </p>
             </article>
           </div>

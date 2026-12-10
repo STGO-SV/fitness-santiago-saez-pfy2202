@@ -1,6 +1,7 @@
 import { Link, useLocation, useOutletContext, useParams } from 'react-router'
 import ListaEjercicios from '../components/entrenamientos/ListaEjercicios.jsx'
 import ResumenEntrenamiento from '../components/entrenamientos/ResumenEntrenamiento.jsx'
+import AccionesPlan from '../components/plan/AccionesPlan.jsx'
 import EstadoConsulta from '../components/ui/EstadoConsulta.jsx'
 import Icono from '../components/ui/Icono.jsx'
 import { useEntrenamiento } from '../hooks/useEntrenamiento.js'
@@ -19,6 +20,7 @@ export default function DetalleEntrenamiento() {
   const catalogo = useOutletContext()
   const desdeCatalogo =
     typeof state === 'string' && /^\/entrenamientos(?:\?[^#]*)?$/.test(state)
+  const desdePlan = state === '/mi-plan'
   const { estado, entrenamiento, error, reintentar } = useEntrenamiento(id)
   const titulo =
     entrenamiento?.titulo ??
@@ -32,9 +34,10 @@ export default function DetalleEntrenamiento() {
         <div className="contenedor detalle-encabezado">
           <Link
             className="detalle-volver"
-            to={desdeCatalogo ? state : catalogo}
+            to={desdePlan || desdeCatalogo ? state : catalogo}
           >
-            <Icono nombre="flecha" /> Volver a entrenamientos
+            <Icono nombre="flecha" />
+            {desdePlan ? 'Volver a mi plan' : 'Volver a entrenamientos'}
           </Link>
           {entrenamiento && (
             <CategoriaDetalle categoria={entrenamiento.categoria} />
@@ -47,10 +50,7 @@ export default function DetalleEntrenamiento() {
         <div className="contenedor detalle-contenido">
           <ResumenEntrenamiento {...entrenamiento} />
           <ListaEjercicios ejercicios={entrenamiento.ejercicios} />
-          <section className="detalle-plan" aria-labelledby="titulo-plan">
-            <h2 id="titulo-plan">Mi plan</h2>
-            <p>La gestión de entrenamientos estará disponible más adelante.</p>
-          </section>
+          <AccionesPlan key={entrenamiento.id} entrenamiento={entrenamiento} />
         </div>
       ) : (
         <div className="contenedor catalogo">

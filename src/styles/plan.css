@@ -1,0 +1,110 @@
+.plan-lector {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.plan-contenido,
+.plan-listado,
+.plan-tarjeta-contenido {
+  display: grid;
+  gap: var(--space-4);
+}
+.plan-contenido {
+  padding-block: var(--space-5) var(--space-6);
+}
+.plan-resumen,
+.plan-aviso,
+.plan-dialogo {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.plan-totales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.plan-totales div {
+  padding: var(--space-2);
+  border-radius: var(--radius-small);
+  background: var(--color-background);
+}
+.plan-totales dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.plan-totales dd {
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  font-weight: 800;
+}
+.plan-resumen progress {
+  inline-size: 100%;
+  block-size: 0.9rem;
+  accent-color: var(--color-success);
+}
+.plan-listado-cabecera,
+.plan-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.plan-listado-cabecera {
+  justify-content: space-between;
+}
+.plan-tarjeta-contenido {
+  padding: var(--space-3);
+  gap: var(--space-2);
+  justify-items: start;
+}
+.plan-estado {
+  padding: 0.2rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-weight: 740;
+}
+.plan-completado {
+  color: var(--color-success);
+}
+.plan-tarjeta .plan-id {
+  overflow-wrap: anywhere;
+}
+.plan-tarjeta .plan-dificultad svg {
+  inline-size: 26px;
+  block-size: 24px;
+}
+.plan-aviso {
+  border-inline-start: 4px solid var(--color-focus);
+  justify-items: start;
+}
+.plan-dialogo {
+  margin: auto;
+  color: var(--color-text);
+  inline-size: min(30rem, calc(100% - 2 * var(--gutter)));
+}
+.plan-dialogo:not([open]) {
+  display: none;
+}
+.plan-dialogo::backdrop {
+  background: #101820b8;
+}
+.plan-eliminar {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+.plan-eliminar:hover {
+  text-decoration: underline;
+}
+@media (min-width: 35rem) {
+  .plan-totales {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

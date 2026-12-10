@@ -8,6 +8,9 @@ const trazos = {
   resistencia: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z',
   reloj: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   buscar: 'm16 16 4 4m-3-9a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z',
+  calorias:
+    'M12 3c1 4 6 6 6 12a6 6 0 1 1-12 0c0-3 2-5 4-7 0 3 1 4 2 4 2-2 2-5 0-9Z',
+  ejercicios: 'M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1',
 }
 
 export default function Icono({ nombre }) {
