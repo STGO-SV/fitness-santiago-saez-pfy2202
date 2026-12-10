@@ -73,13 +73,14 @@ El contraste calculado fue 13,62:1 para lima sobre carbón y 6,36:1 para texto s
 
 ## Resultados y tamaño de compilación
 
-| Comprobación                                       | Resultado                                                                                                                                                                                                                                                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Jest, RTL y MSW                                    | 68/68 en 12 suites. Se conservaron los 56 casos de Fase 3A.2 y se añadieron 12.                                                                                                                                                                                                                        |
-| Cobertura global                                   | Sentencias 100 %, funciones 100 %, líneas 100 %, ramas 96,57 %. Las cuatro métricas superaron el umbral del 90 %.                                                                                                                                                                                      |
-| ESLint, Prettier, compilación y `git diff --check` | Aprobados.                                                                                                                                                                                                                                                                                             |
-| Cypress 16.4.0 y `test:quality`                    | La validación integrada llegó a Cypress y devolvió código 0 sin un informe nuevo. La ejecución directa contra Vite Preview terminó con `-2147483645` (`0x80000003`). Los cinco casos están pendientes de confirmación con Cypress. El 3/3 de Fase 3A corresponde a la validación anterior del usuario. |
-| Integridad                                         | Lockfile idéntico a `154758a`, objeto Git `d95b0864768182e3d2b61f5bf9d19485f0eb6182`. Se conservaron el manifiesto, la política allowScripts, los contratos, los datos canónicos, la configuración de Cypress y GitHub Actions, y el arranque de MSW.                                                  |
+| Comprobación                                       | Resultado                                                                                                                                                                                                                                             |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Jest, RTL y MSW                                    | 68/68 en 12 suites. Se conservaron los 56 casos de Fase 3A.2 y se añadieron 12.                                                                                                                                                                       |
+| Cobertura global                                   | Sentencias 100 %, funciones 100 %, líneas 100 %, ramas 96,57 %. Las cuatro métricas superaron el umbral del 90 %.                                                                                                                                     |
+| ESLint, Prettier, compilación y `git diff --check` | Aprobados.                                                                                                                                                                                                                                            |
+| Cypress 16.4.0 en Windows                          | **5/5** en tres specs, con Chrome 158 headless y Node.js 24.11.0. El usuario ejecutó `npm.cmd run test:e2e:preview` desde PowerShell 7. Cero fallos, pendientes u omitidos. Cypress informó siete segundos.                                           |
+| Consolidado funcional                              | **73/73** en la referencia `74795fd`, con 68 casos Jest, RTL y MSW y cinco casos Cypress.                                                                                                                                                             |
+| Integridad                                         | Lockfile idéntico a `154758a`, objeto Git `d95b0864768182e3d2b61f5bf9d19485f0eb6182`. Se conservaron el manifiesto, la política allowScripts, los contratos, los datos canónicos, la configuración de Cypress y GitHub Actions, y el arranque de MSW. |
 
 | Compilación                | JS minificado | JS gzip   | CSS minificado | CSS gzip |
 | -------------------------- | ------------- | --------- | -------------- | -------- |
@@ -89,7 +90,25 @@ El contraste calculado fue 13,62:1 para lima sobre carbón y 6,36:1 para texto s
 | Fase 3B                    | 745,99 kB     | 261,54 kB | 12,22 kB       | 3,19 kB  |
 | Diferencia respecto a 3A.2 | +6,16 kB      | +1,77 kB  | +2,37 kB       | +0,45 kB |
 
-Vite continúa notificando el tamaño del bloque JavaScript. Para confirmar Cypress en PowerShell, ejecutar `npm.cmd run test:quality` desde la raíz del proyecto. `npm.cmd run test:e2e:preview` compila y ejecuta solo la comprobación E2E. El script usa el puerto 4173 por defecto y admite `$env:E2E_PORT = '4187'` si se necesita un puerto disponible.
+Vite continúa notificando el tamaño del bloque JavaScript.
+
+## Fase 3B.1 · Integridad del lanzador Cypress
+
+Una sonda reprodujo en `74795fd` el código 0 sin regeneración del informe. En ese entorno, la API de Cypress conectaba la entrada estándar del padre al hijo. El cierre de esa entrada disparaba el listener de Vite Preview, que cierra el servidor y llama a `process.exit()`. La traza registró esa llamada sin código y la salida 0 antes de que se resolviera `cypress.run()`. El hash del informe anterior quedó idéntico. La terminación `0x80000003` de la ejecución directa se registró por separado.
+
+El lanzador sigue iniciando Vite Preview en un puerto estricto y comprobando el HTML de la subruta con el límite de cinco segundos original. Después ejecuta el CLI local de Cypress sin shell ni entrada estándar enlazada. Captura el error de inicio y espera `close`, con código y señal. El estado de salida inicial es de fallo y solo cambia al completar Cypress, validar el informe y cerrar Vite en `finally`.
+
+El evento `after:run` escribe el informe en un directorio temporal exclusivo de la ejecución. El lanzador exige código 0, JSON válido, conteos coherentes con los resultados por spec, al menos una prueba aprobada y ausencia de fallos. Solo entonces publica `test-results/cypress-results.json`. Ante un fallo, se elimina el directorio temporal y se conserva el último informe publicado como evidencia histórica. El archivo existente por sí solo no acredita éxito de una ejecución posterior.
+
+El workflow de Ubuntu 24.04 conserva su cadena `test:quality` y publica los informes y capturas aun si falla. El lanzador usa el mismo Node, el CLI del proyecto y las API de procesos y rutas de Node en Windows y Linux. El entorno local denegó el acceso a WSL y no disponía del motor de Docker para ejecutar una validación Linux.
+
+Las 16 pruebas de infraestructura están en `tests/integration/lanzador-e2e.test.js`. Usan procesos Node controlados para probar salida satisfactoria, código no cero aunque exista un resultado, error de inicio, informe ausente o residual, JSON inválido, conteos incoherentes, cero ejecuciones, solo pendientes y pruebas fallidas. Los eventos simulados cubren señal, ausencia de código y las representaciones con y sin signo de `0x80000003`. Un Preview simulado comprueba que una salida anticipada conserva el código de fallo del lanzador. Estas pruebas se contabilizan aparte de los 73 casos funcionales.
+
+La regresión local aprobó 84/84 casos Jest en 13 suites, con 68 funcionales y 16 de infraestructura. ESLint, Prettier, la compilación y `git diff --check` aprobaron. La cobertura y los tamaños de Fase 3B permanecen en los valores de las tablas anteriores.
+
+La revisión automática bloqueó la ejecución integrada del entorno de Codex por posible transmisión de telemetría no verificada a Application Insights. El informe de Windows asociado a `74795fd` se preservó. La ejecución real del lanzador corregido en Chrome queda pendiente.
+
+Para validar el lanzador actualizado en PowerShell, ejecutar `npm.cmd run test:e2e:preview` desde la raíz del proyecto. El script usa el puerto 4173 y admite `$env:E2E_PORT = '4187'` si se necesita un puerto disponible. La última línea de confirmación indica cuántas pruebas respalda el informe nuevo.
 
 ## Preparación de Fase 3C
 
