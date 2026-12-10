@@ -95,15 +95,24 @@ Capturas obtenidas de una compilación de producción servida en loopback con el
 
 ## Resultados y comprobaciones pendientes
 
-| Comprobación                                      | Resultado                                                                                                                                                                                                                                                                             |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ESLint, Prettier y `git diff --check`             | Aprobados.                                                                                                                                                                                                                                                                            |
-| Compilación de producción                         | Aprobada. Los recursos apuntan a la subruta del proyecto y el worker compilado coincide con el versionado.                                                                                                                                                                            |
-| Diagnóstico Jest enfocado                         | 35 de 36 casos en la primera ejecución. Se ajustó la comprobación de filtros recordados para comparar sus pares clave-valor, dado que el layout los serializa en otro orden. El retorno directo desde la ficha sigue comprobando la URL exacta.                                       |
-| Comprobación local sin Jest                       | 14 aserciones del modelo y la persistencia final aprobadas con Node, incluyendo duplicados, progreso, fechas anteriores a la incorporación y cuota agotada.                                                                                                                           |
+Los informes de Windows del 10 de diciembre de 2026 respaldan **129/129 pruebas automatizadas**, incluidas **113 funcionales y 16 de infraestructura**. Jest registró 120 casos, 84 heredados y 36 nuevos. El informe Cypress de nueve casos tiene una huella distinta de la del informe de cinco casos de Fase 3B.1. Estos resultados corresponden a ejecuciones separadas de cobertura y E2E.
+
+| Comprobación                          | Resultado                                                                                                                                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ESLint, Prettier y `git diff --check` | Aprobados.                                                                                                                                                                                                             |
+| Compilación de producción             | Aprobada. Los recursos apuntan a la subruta del proyecto y el worker compilado coincide con el versionado.                                                                                                             |
+| Jest, RTL y MSW                       | **120/120** en 16 suites. Incluye 104 casos funcionales y 16 de infraestructura. Se aprobaron los 18 casos del modelo, 8 de persistencia y 10 de integración del plan.                                                 |
+| Cobertura global                      | **99,15 %** en sentencias, **100 %** en funciones, **100 %** en líneas y **95,57 %** en ramas. Las cuatro métricas superan el umbral del 90 %.                                                                         |
+| Cypress                               | **9/9** en cuatro specs, con cero fallos, pendientes u omitidos. Cypress 16.4.0 y Chrome 158.0.8127.109. Duración de pruebas informada de 12,674 s.                                                                    |
+| Ejecución integrada en Codex          | La revisión automática bloqueó el proceso por posible transmisión no autorizada a Application Insights. Los informes posteriores de Windows verifican Jest y Cypress.                                                  |
+| Integridad                            | Manifiesto, lockfile, política allowScripts, datos canónicos, contratos, umbrales, service worker, configuración y lanzador Cypress, y workflow preservados. El código del plan no introduce destinos de red externos. |
+
+| Compilación de producción | Aprobada. Los recursos apuntan a la subruta del proyecto y el worker compilado coincide con el versionado. |
+| Diagnóstico Jest enfocado | 35 de 36 casos en la primera ejecución. Se ajustó la comprobación de filtros recordados para comparar sus pares clave-valor, dado que el layout los serializa en otro orden. El retorno directo desde la ficha sigue comprobando la URL exacta. |
+| Comprobación local sin Jest | 14 aserciones del modelo y la persistencia final aprobadas con Node, incluyendo duplicados, progreso, fechas anteriores a la incorporación y cuota agotada. |
 | Regresión completa, cobertura y calidad integrada | La revisión automática bloqueó los procesos por posible transmisión no autorizada a Application Insights. La cobertura de Fase 3C y sus cuatro umbrales quedan por verificar. Como referencia histórica, Fase 3B.1 obtuvo 100 % en sentencias, funciones y líneas y 96,57 % en ramas. |
-| Cypress                                           | Nueve casos definidos en cuatro specs. La ejecución integrada quedó bloqueada y el informe de cinco casos de Fase 3B.1 conserva su huella. No constituye evidencia para Fase 3C.                                                                                                      |
-| Integridad                                        | Manifiesto, lockfile, política allowScripts, datos canónicos, contratos, umbrales, service worker, configuración y lanzador Cypress, y workflow preservados. El código del plan no introduce destinos de red externos.                                                                |
+| Cypress | Nueve casos definidos en cuatro specs. La ejecución integrada quedó bloqueada y el informe de cinco casos de Fase 3B.1 conserva su huella. No constituye evidencia para Fase 3C. |
+| Integridad | Manifiesto, lockfile, política allowScripts, datos canónicos, contratos, umbrales, service worker, configuración y lanzador Cypress, y workflow preservados. El código del plan no introduce destinos de red externos. |
 
 | Compilación | JS minificado | JS gzip   | CSS minificado | CSS gzip |
 | ----------- | ------------- | --------- | -------------- | -------- |
@@ -111,7 +120,7 @@ Capturas obtenidas de una compilación de producción servida en loopback con el
 | Fase 3C     | 756,35 kB     | 264,26 kB | 14,14 kB       | 3,53 kB  |
 | Diferencia  | +10,36 kB     | +2,72 kB  | +1,92 kB       | +0,34 kB |
 
-Vite conserva su aviso de tamaño. Para completar la regresión en Windows, ejecutar `npm.cmd run test:quality` desde la raíz. El lanzador debe generar un informe nuevo con nueve casos Cypress. Para la revisión visual pendiente, abrir Mi plan en producción, aplicar el zoom nativo de Chrome al 200 % y verificar el resumen, las tarjetas y el diálogo con teclado. Comprobar con lector de pantalla el nombre y el valor del progreso, los anuncios y el foco al cerrar el diálogo.
+Vite conserva su aviso de tamaño. Para la revisión visual pendiente, abrir Mi plan en producción, aplicar el zoom nativo de Chrome al 200 % y verificar el resumen, las tarjetas y el diálogo con teclado. Comprobar con lector de pantalla el nombre y el valor del progreso, los anuncios y el foco al cerrar el diálogo.
 
 ## Revisión posterior
 
