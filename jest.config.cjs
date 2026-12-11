@@ -1,4 +1,5 @@
 module.exports = {
+  ...(process.platform === 'win32' ? { maxWorkers: 4 } : {}),
   roots: ['<rootDir>/src', '<rootDir>/tests'],
   testMatch: ['**/*.test.{js,jsx}'],
   extensionsToTreatAsEsm: ['.jsx'],

@@ -1,10 +1,11 @@
 #requires -Version 7
 [CmdletBinding()]
 param(
-    [ValidateSet('P01','P02','P03','P04','P05','P06','P07','P08','P09-A','P09-B','P09-C')]
+    [ValidateSet('P01','P02','P03','P04','P05','P06','P07','P08','P09-A','P09-B','P09-C','P10')]
     [string[]] $Experimentos = @('P01','P02','P03','P04','P05','P06','P07','P08'),
     [ValidateRange(3, 30)] [int] $Mediciones = 3,
     [ValidateRange(1, 64)] [int] $WorkersP09 = 2,
+    [ValidateRange(1, 10000)] [int] $CasosEsperados = 120,
     [switch] $MuestrearRecursos,
     [switch] $SoloPlan
 )
@@ -40,11 +41,20 @@ $variantes = [ordered]@{
     'P09-A' = @('--coverage',"--maxWorkers=$WorkersP09")
     'P09-B' = @('--coverage',"--maxWorkers=$WorkersP09")
     'P09-C' = @('--coverage',"--maxWorkers=$WorkersP09")
+    P10 = @('--coverage','--maxWorkers=4')
+}
+if ($IsWindows) {
+    $workersHistoricos = & $node -p "Math.max(1, require('node:os').availableParallelism() - 1)"
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo calcular el paralelismo histórico de Jest.' }
+    foreach ($perfil in @('P01','P02','P08')) {
+        $variantes[$perfil] += "--maxWorkers=$workersHistoricos"
+    }
 }
 $condiciones = @{
     'P09-A' = 'Cierra las herramientas adicionales de desarrollo y detén sus cargas locales.'
     'P09-B' = 'Deja abiertas e inactivas las herramientas adicionales de desarrollo.'
     'P09-C' = 'Mantén una carga de desarrollo concurrente representativa durante todo el bloque y detén las demás cargas de desarrollo.'
+    P10 = 'Ejecuta el bloque con PowerShell y los procesos habituales del sistema, sin navegadores ni otras herramientas de desarrollo.'
 }
 $lentas = @('interfaz.test.jsx','lanzador-e2e.test.js','plan-personal.test.jsx','detalle-entrenamiento.test.jsx')
 $plan = foreach ($id in $Experimentos) {
@@ -211,7 +221,7 @@ foreach ($variante in $plan) {
             'lanzador-e2e.test.js' { 16 }
             'plan-personal.test.jsx' { 10 }
             'detalle-entrenamiento.test.jsx' { 8 }
-            default { 120 }
+            default { $CasosEsperados }
         }
         $suitesEsperadas = if ($variante.suite -eq 'todas') { 16 } else { 1 }
         $valida = $resultado.codigo -eq 0 -and $reporte.success -and
