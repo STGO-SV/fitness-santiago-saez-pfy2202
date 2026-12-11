@@ -104,33 +104,44 @@ El primer caso usó el 84,8 % de los 5 s y su margen fue 762 ms. Cargó la confi
 
 ## Matriz experimental y control del entorno
 
-| ID    | Parámetros y propósito                                                                       | Resultado disponible                                                                                                                  |
-| ----- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| P01   | Jest vigente con cobertura, base de comparación.                                             | Una observación histórica de Windows, 120/120 y 25,53 s informados. Sin calentamiento registrado, distribución ni workers observados. |
-| P02   | Jest vigente sin cobertura.                                                                  | Pendiente. Comparar con P01 bajo la misma carga y caché.                                                                              |
-| P03   | Cobertura con `--runInBand`.                                                                 | Pendiente. El script se validó con una ejecución simulada y datos de prueba.                                                          |
-| P04   | Cobertura con `--maxWorkers=2`.                                                              | Pendiente.                                                                                                                            |
-| P05   | Cobertura con `--maxWorkers=4`.                                                              | Pendiente.                                                                                                                            |
-| P06   | `--coverage --runInBand --detectOpenHandles`. Diagnóstico único, fuera de las medianas.      | Pendiente.                                                                                                                            |
-| P07   | Cada una de las cuatro suites más lentas, en procesos independientes y sin cobertura global. | Pendiente. Usar P02 como referencia de instrumentación. El umbral global sigue aplicándose a las ejecuciones con cobertura.           |
-| P08   | Regresiones consecutivas con el perfil vigente y cobertura.                                  | Pendiente. Confirmar 120 casos, 16 suites y códigos de salida en cada réplica.                                                        |
-| P09-A | Claude cerrado y sin otras cargas de desarrollo.                                             | Pendiente de manipulación manual.                                                                                                     |
-| P09-B | Claude abierto e inactivo, sin otras cargas de desarrollo.                                   | Pendiente de manipulación manual.                                                                                                     |
-| P09-C | Claude ejecuta una carga local representativa, sin otras cargas de desarrollo.               | Pendiente de manipulación manual.                                                                                                     |
+Se contrastaron los resultados de las cuatro sesiones con sus configuraciones, registros por ejecución, informes Jest, cobertura y logs. Se comprobó que todos los intentos correspondían a `7f95cec` y al mismo lockfile. Los informes originales conservan sus contenidos. Las huellas de inventario excluyen la caché y se calculan sobre la lista ordenada de rutas relativas y SHA-256 de cada archivo de la sesión.
 
-El usuario informó concurrencia con Claude en otro proyecto en algunas validaciones anteriores. La competencia por CPU, memoria y almacenamiento es una variable externa potencial. Las mediciones históricas no incluyen una bitácora para asignar esa condición a una ejecución concreta ni demostrar causalidad. Comparar P09 solo con el mismo commit, lockfile, configuración de Jest, workers, cobertura, instrumento de muestreo y política de caché. Repetir los bloques en otro orden cuando sea posible y describir una carga representativa sostenida en P09-C. Una diferencia entre A, B y C no justifica fijar workers permanentes.
+| Sesión                   | Experimentos           | Correctas / total | Archivos inventariados | SHA-256 del inventario                                             |
+| ------------------------ | ---------------------- | ----------------- | ---------------------- | ------------------------------------------------------------------ |
+| 20261210-184018-c59d217b | P01–P05                | 19/20             | 1115                   | `010f9e9b0233cef0bd1b7c6705896ebc76195f2ca093f272cf89b7be19cdbf46` |
+| 20261210-193927-1b280cae | P06–P08                | 21/21             | 429                    | `37eaa036d9db17bb91065be9061233959a5d82292542d1e90dbce712c635254d` |
+| 20261210-194518-06905e69 | P09-A/B/C              | 12/12             | 822                    | `09bb1da2c7eb5ad84dfe9562ea725fd2513bee6630ef815a5071b9a22833a322` |
+| 20261211-203001-849f2aeb | P10, repetición de P05 | 4/4               | 276                    | `3763cf41cf95bbf814c50a9ddf7096b5f81c6dd8a88d340f6082679ea3914a3c` |
 
-El script [diagnosticar-jest.ps1](../scripts/diagnosticar-jest.ps1) registra entorno, configuración efectiva, commit, lockfile, argumentos, stdout, stderr, código de retorno, tiempo externo, tiempo Jest y detalles de casos. Requiere el árbol que afecta las pruebas limpio y utiliza una caché común nueva por sesión. Exige un calentamiento y tres mediciones por perfil normal. P06 es diagnóstico y se excluye del resumen comparativo. Registra mínimo, mediana y máximo y señala grupos con menos de tres mediciones válidas. Ante un fallo conserva su diagnóstico y continúa con el resto. Los informes experimentales quedan bajo `test-results/fase-4a/`, fuera de los informes de la línea base.
+Las ejecuciones satisfactorias devolvieron código 0, 120/120 y 16 suites salvo P07, que ejecutó una suite por bloque. En cada corrida instrumentada se reprodujo la misma cobertura global de 3C. P02 y P07 no instrumentaron cobertura por diseño. En total, **52/53** hasta P09 y **56/57** al incluir P10.
 
-```powershell
-./scripts/diagnosticar-jest.ps1 -SoloPlan
-./scripts/diagnosticar-jest.ps1 -Experimentos P01,P02,P03,P04,P05,P06,P07,P08
-./scripts/diagnosticar-jest.ps1 -Experimentos P09-A,P09-B,P09-C -WorkersP09 2
-```
+| Perfil                    | Workers configurados | Calentamiento externo (s) | Externo mín. / mediana / máx. (s) | Rango (s) | Jest mediana (s) |
+| ------------------------- | -------------------: | ------------------------: | --------------------------------- | --------: | ---------------: |
+| P01                       |                   15 |            24,756 · falló | 20,284 / 20,464 / 20,689          |     0,405 |           20,016 |
+| P02                       |                   15 |                    19,487 | 19,203 / 19,217 / 19,378          |     0,175 |           18,774 |
+| P03                       |                    1 |                    28,072 | 27,123 / 28,337 / 28,357          |     1,234 |           27,840 |
+| P04                       |                    2 |                    17,177 | 18,409 / 18,438 / 18,585          |     0,176 |           17,958 |
+| P05                       |                    4 |                    15,681 | 15,588 / 15,923 / 16,066          |     0,478 |           15,435 |
+| P06                       |                    1 |                         — | 34,288 · diagnóstico único        |         — |           33,688 |
+| P07 · interfaz (17 casos) |                   15 |                    14,681 | 14,730 / 14,751 / 16,196          |     1,466 |           14,184 |
+| P07 · lanzador (16 casos) |                   15 |                     3,680 | 3,352 / 3,462 / 3,567             |     0,215 |            2,919 |
+| P07 · Mi plan (10 casos)  |                   15 |                     7,122 | 6,738 / 6,847 / 7,042             |     0,304 |            6,313 |
+| P07 · detalle (8 casos)   |                   15 |                     5,491 | 5,492 / 5,516 / 5,520             |     0,028 |            4,989 |
+| P08                       |                   15 |                    20,985 | 20,550 / 20,590 / 20,732          |     0,182 |           20,146 |
+| P09-A                     |                    2 |                    17,331 | 16,836 / 16,889 / 17,034          |     0,198 |           16,447 |
+| P09-B                     |                    2 |                    17,528 | 16,945 / 16,988 / 17,914          |     0,969 |           16,546 |
+| P09-C                     |                    2 |                    27,896 | 19,247 / 23,154 / 24,199          |     4,952 |           22,689 |
+| P10                       |                    4 |                    15,485 | 15,003 / 15,137 / 15,366          |     0,363 |           14,693 |
 
-El parámetro de dos workers fija un control experimental para P09. El script pide al operador preparar y comprobar cada condición. Registra su observación al comenzar. Para evaluar recursos en una sesión separada, repetir la misma selección con `-MuestrearRecursos` en todas sus condiciones. El sondeo CIM puede alterar los tiempos. Mantener separado ese conjunto de las medidas sin sondeo.
+Los mínimos, medianas, máximos y rangos excluyen calentamientos. El número de workers es el tope resuelto, incluso en P07, donde solo se descubre una suite. P06 reportó cero recursos abiertos detectados y aprobó las 16 suites. Su instrumentación diagnóstica y ejecución serial impiden compararlo como réplica de rendimiento.
 
-**Decisión sobre paralelismo.** Conservar la configuración vigente. Un único resultado exitoso en Windows no establece que su tope sea óptimo en Windows o Ubuntu. Para proponer un cambio, usar tres mediciones válidas y evidencia de estabilidad con P08 en cada entorno objetivo. Comparar P01, P03, P04 y P05 con cobertura, misma carga y caché preparada. Considerar memoria por proceso y tiempo transcurrido, además de la mediana.
+El calentamiento de P01 devolvió **1**, con 119 pruebas y 15 suites aprobadas. El fallo fue el caso de publicación de un informe nuevo de Cypress y reemplazo del informe anterior, a **5018 ms** contra un timeout de 5000 ms. En las réplicas, el mismo caso duró 2450/2420/2485 ms en P01, 1022/1043/1036 ms en P05, 1012/1007/1008 ms en P10 y 1060/1249/1397 ms en P09-C, cuyo calentamiento llegó a 4327 ms. En P07 aislado registró 939/1027/920 ms. El caso ejecuta un hijo que importa la configuración Cypress. Estas mediciones no aíslan cuánto corresponde a importación, creación del proceso o contención.
+
+P09-A y P09-B conservaron herramientas adicionales de desarrollo inactivas. Sus condiciones no permiten aislar el efecto de mantenerlas abiertas. P09-C incluyó carga de desarrollo concurrente y un emulador Android API 37 activo. Su mediana aumentó aproximadamente **37,09 %** respecto de P09-A. En P10 el usuario confirmó solo PowerShell y los procesos normales de fondo, sin navegadores ni herramientas adicionales de desarrollo. Los bloques tuvieron orden fijo, una caché común nueva por sesión, calentamiento por perfil salvo P06 y tres réplicas normales. No hubo muestreo dinámico de CPU, memoria o almacenamiento. Las muestras no identifican el recurso limitante, no prueban una causa común con Latitud Sur y no tienen equivalente en Linux.
+
+**Recomendación para Windows.** Cuatro workers obtuvo el mejor tiempo observado entre las configuraciones instrumentadas estudiadas. P05 y P10 aprobaron sus ocho corridas. Las seis réplicas sin calentamiento dan **15,477 s** de mediana y una reducción de **24,37 %** respecto de P01. El resultado justifica un valor preferente local, sujeto a la carga y equipo medidos. Conservar el comportamiento Linux hasta medirlo por separado.
+
+El [script de diagnóstico](../scripts/diagnosticar-jest.ps1) registra versiones, configuración, argumentos, códigos, tiempos e informes nuevos. Para comparar cargas futuras, mantener commit, lockfile, workers, cobertura, caché y política de muestreo constantes. La preparación de P09 corresponde al operador.
 
 ## Recursos, timeouts y estabilidad
 

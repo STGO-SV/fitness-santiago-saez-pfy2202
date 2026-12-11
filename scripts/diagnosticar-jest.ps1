@@ -42,9 +42,9 @@ $variantes = [ordered]@{
     'P09-C' = @('--coverage',"--maxWorkers=$WorkersP09")
 }
 $condiciones = @{
-    'P09-A' = 'Deja Claude cerrado y detén otras cargas de desarrollo por tu cuenta.'
-    'P09-B' = 'Abre Claude y déjalo inactivo. Mantén las otras cargas de desarrollo detenidas.'
-    'P09-C' = 'Inicia en Claude una carga local representativa y mantenla durante todo el bloque. Mantén detenidas las demás cargas de desarrollo.'
+    'P09-A' = 'Cierra las herramientas adicionales de desarrollo y detén sus cargas locales.'
+    'P09-B' = 'Deja abiertas e inactivas las herramientas adicionales de desarrollo.'
+    'P09-C' = 'Mantén una carga de desarrollo concurrente representativa durante todo el bloque y detén las demás cargas de desarrollo.'
 }
 $lentas = @('interfaz.test.jsx','lanzador-e2e.test.js','plan-personal.test.jsx','detalle-entrenamiento.test.jsx')
 $plan = foreach ($id in $Experimentos) {

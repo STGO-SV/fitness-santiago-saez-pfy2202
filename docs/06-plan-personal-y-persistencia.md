@@ -66,7 +66,7 @@ El encabezado conserva carbón y lima. Las tarjetas reutilizan superficies, tipo
 
 El resumen del plan ofrece un elemento `progress` con nombre accesible y porcentaje textual. Las mutaciones usan una región de anuncio cortés. La confirmación modal nativa coloca el foco en Cancelar, bloquea el fondo y lo devuelve al control de eliminación al cancelar. Al confirmar lleva el foco al encabezado del plan. El enlace de la ficha recibe el foco tras incorporar. Se conserva la regla global de movimiento reducido.
 
-Se comprobó ausencia de desbordamiento horizontal en 320, 375, 768, 1024 y 1440 px y el comportamiento real de Escape en el diálogo. El zoom nativo al 200 % y la evaluación con lector de pantalla quedan pendientes. La conexión local se interrumpió después de capturar las vistas, durante la recarga. La restauración del plan tras remontar se cubre con RTL.
+Se comprobó ausencia de desbordamiento horizontal en 320, 375, 768, 1024 y 1440 px y el comportamiento real de Escape en el diálogo. El usuario comprobó manualmente el zoom nativo al 200 % sin desbordamiento horizontal. La evaluación con lector de pantalla queda pendiente. La conexión local se interrumpió después de capturar las vistas, durante la recarga. La restauración del plan tras remontar se cubre con RTL.
 
 ## Matriz de pruebas
 
@@ -120,7 +120,7 @@ Los informes de Windows del 10 de diciembre de 2026 respaldan **129/129 pruebas 
 | Fase 3C     | 756,35 kB     | 264,26 kB | 14,14 kB       | 3,53 kB  |
 | Diferencia  | +10,36 kB     | +2,72 kB  | +1,92 kB       | +0,34 kB |
 
-Vite conserva su aviso de tamaño. Para la revisión visual pendiente, abrir Mi plan en producción, aplicar el zoom nativo de Chrome al 200 % y verificar el resumen, las tarjetas y el diálogo con teclado. Comprobar con lector de pantalla el nombre y el valor del progreso, los anuncios y el foco al cerrar el diálogo.
+Vite conserva su aviso de tamaño. Comprobar con lector de pantalla el nombre y el valor del progreso, los anuncios y el foco al cerrar el diálogo.
 
 ## Revisión posterior
 
