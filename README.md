@@ -37,6 +37,8 @@ El service worker versionado se genera con el CLI de MSW. Ejecuta `npm run msw:i
 
 Los informes de Jest se generan en `coverage/` y el lanzador de Cypress conserva su resultado en `test-results/`. Si Cypress registra un fallo de prueba, guarda las capturas en `cypress/screenshots/`.
 
+Jest usa cuatro workers por defecto en Windows. Los argumentos explícitos de línea de comandos tienen prioridad y Linux conserva el cálculo predeterminado de Jest.
+
 ## Estado de desarrollo
 
 El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cada ficha muestra los ejercicios devueltos por GraphQL y permite añadir el entrenamiento a Mi plan. El enlace de regreso conserva el origen y los filtros del catálogo. Mi plan registra el cumplimiento, calcula el progreso y conserva las entradas en el almacenamiento local del navegador.
@@ -52,3 +54,7 @@ El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cad
 [Fichas de entrenamiento e integración GraphQL](docs/05-fichas-de-entrenamiento-y-graphql.md)
 
 [Plan personal y persistencia](docs/06-plan-personal-y-persistencia.md)
+
+[Auditoría de pruebas y rendimiento](docs/07-auditoria-de-pruebas-y-rendimiento.md)
+
+[Consolidación y optimización de pruebas](docs/08-consolidacion-y-optimizacion-de-pruebas.md)

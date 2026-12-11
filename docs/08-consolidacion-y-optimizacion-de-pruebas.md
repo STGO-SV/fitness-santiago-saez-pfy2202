@@ -1,0 +1,92 @@
+# Consolidación y optimización de pruebas
+
+PFY2202 · Semana 8 · Forma B · Fase 4B
+
+Referencia aceptada `7f95cec`. El commit `9bd9dd5` cerró la [auditoría experimental de Fase 4A](07-auditoria-de-pruebas-y-rendimiento.md) antes de aplicar los cambios de esta fase.
+
+## Paralelismo
+
+En Windows, P05 y P10 completaron ocho ejecuciones con cuatro workers y cobertura. Las seis réplicas válidas, excluidos los calentamientos, dieron una mediana de **15,477 s** frente a **20,464 s** en P01. La reducción observada fue **24,37 %**. Cuatro workers fue el mejor ajuste observado en este equipo. La recomendación se apoya en estos bloques y su repetición con baja carga externa. P09 midió una condición diferente y sirve para delimitar la comparación.
+
+Jest aplica `maxWorkers: 4` en Windows desde su configuración principal. Las opciones explícitas conservan prioridad. `--showConfig --coverage` verificó cuatro workers con la configuración predeterminada, dos con `--maxWorkers=2` y uno con `--runInBand`. En Linux queda activo el cálculo predeterminado de Jest que usaba el workflow anterior. Se verificó la rama de configuración sin arrancar un runner Linux. La medición en Linux queda pendiente.
+
+El script conserva P01, P02 y P08 como comparadores del paralelismo predeterminado histórico de Windows, calculado con los procesadores disponibles menos uno y un mínimo de uno. P05 y P10 fijan cuatro, P03 y P06 usan serie y P09 conserva su parámetro independiente. P10 es el perfil confirmatorio y pide registrar la condición externa. Se verificó la planificación mediante `-SoloPlan`. El recuento esperado del árbol actual es 128 casos. El script admite indicar otro recuento explícito y guardar un bloque posterior bajo `test-results/fase-4b/`.
+
+## Procesos hijos del lanzador
+
+`spawnSync` estaba en `tests/integration/lanzador-e2e.test.js`, en la verificación que ejecuta el lanzador con una versión controlada de Vite Preview. El doble termina el proceso durante la inicialización y la prueba verifica que se conserve el código de fallo. La espera síncrona bloqueaba el event loop de Jest y, si el hijo quedaba activo, el timeout del test no podía interrumpirla. El lanzador productivo ya usaba `spawn` asíncrono. El timeout histórico de P01 se observó en **otro caso**, el que cargaba la configuración de Cypress para comprobar la publicación del informe.
+
+El caso de cierre temprano ahora usa `spawn` asíncrono y espera el cierre. Los hijos Node controlados de la suite tienen un límite de **3500 ms**, inferior al límite de Jest de **5000 ms**. La diferencia de **1500 ms** reserva tiempo para que el hijo cierre, se limpien sus archivos y se compruebe el resultado. La cancelación usa la terminación predeterminada de Node, SIGTERM en sistemas POSIX y terminación del hijo directo en Windows. Se aplica a hijos controlados que no ejecutan procesos descendientes ni instalan manejadores de señales. El lanzador Cypress conserva sus límites operativos previos.
+
+El módulo de informes acepta una señal opcional y, tras un error o petición de cancelación, espera `close` antes de resolver o rechazar y limpiar el directorio exclusivo. Las pruebas nuevas verifican una cancelación real de un hijo activo y el orden `error` → `close` con eventos controlados. La suite preserva las verificaciones de lanzamiento fallido, señales, códigos Windows con y sin signo, informe exclusivo, recuentos, informes ausentes, inválidos y residuales. El caso de publicación ejecuta todavía el `after:run` de la configuración real y el flujo real de validación y reemplazo. En ese hijo se sustituye únicamente `defineConfig` por una función identidad para evitar cargar el CLI completo de Cypress dentro de la prueba Jest. Cypress real continúa usando su configuración de producción.
+
+## Regresiones incorporadas
+
+| Comportamiento                                                                                                                                                                                            |       Casos | Ramas objetivo                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dos altas, duplicado y cumplimiento en un mismo evento bajo StrictMode. Estado visible coherente con los tres JSON escritos.                                                                              |     1 nuevo | `PlanProvider` conserva el estado recién publicado y omite escrituras por cambios nulos.                                                                      |
+| Reintento con almacenamiento aún bloqueado. Se preserva el JSON anterior, permanece el aviso, se anuncia el fallo y se recupera el guardado.                                                              | 2 ampliados | `PlanProvider` anuncia que el plan continúa en memoria.                                                                                                       |
+| Revertir desde Completados retira la tarjeta, preserva el filtro, lleva el foco al título y persiste el cambio.                                                                                           |     1 nuevo | `MiPlan` asigna un destino de foco al retirar la tarjeta filtrada.                                                                                            |
+| Completar con el reloj anterior a la fecha de incorporación. Se comprueba el UTC guardado y se restauran los temporizadores en `finally`.                                                                 |     1 nuevo | `PlanProvider` ajusta la fecha al mínimo válido.                                                                                                              |
+| Fecha numérica en incorporación o cumplimiento. Se conserva intacto el texto original incompatible.                                                                                                       |    2 nuevos | `fechaValida` rechaza valores no textuales.                                                                                                                   |
+| Metadatos desconocidos en respuestas MSW de REST y GraphQL permitidas por los contratos. El texto queda visible en tarjeta de catálogo, ficha, resumen y plan. Las tres barras quedan sin relleno activo. |     1 nuevo | Siete brazos de representación en `TarjetaEntrenamiento`, `DetalleEntrenamiento`, `ResumenEntrenamiento`, `TarjetaEntrenamientoPlan` e `IndicadorDificultad`. |
+| Cancelación efectiva del hijo y espera de su cierre antes de propagar el error.                                                                                                                           |    2 nuevos | Infraestructura situada fuera de la cobertura de `src/`.                                                                                                      |
+
+Las aserciones de contadores ahora relacionan cada etiqueta del resumen con su valor. El reintento de catálogo verifica la ausencia del aviso al aparecer el resultado y elimina una espera redundante. El controlador MSW con respuesta diferida de Mi plan libera la promesa en `finally`, incluso si falla la aserción del estado de carga. Permanecen las interacciones de teclado y escritura, cancelaciones, respuestas tardías y pruebas de los contratos.
+
+Se evaluó trasladar suites deterministas a Node. El lanzador ya se ejecuta allí. La persistencia usa `Storage` del entorno DOM y RTL necesita jsdom. Se conservaron los entornos vigentes para evitar mezclar otra variable con los cambios observados y porque no se dispone de una comparación controlada de esa optimización.
+
+## Resultados y evidencias
+
+| Comprobación           | Resultado                                                                                                                                                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ESLint y Prettier      | Aprobados localmente.                                                                                                                                                                                                                        |
+| Compilación Vite 8.3.5 | Aprobada. Se mantiene la advertencia de tamaño. JavaScript 756,35 kB / 264,26 kB gzip y CSS 14,14 kB / 3,53 kB gzip.                                                                                                                         |
+| Jest acotado           | **28/28 en dos suites**, incluidos 18 casos de infraestructura y 10 de persistencia.                                                                                                                                                         |
+| Jest completo          | **128 casos previstos en 16 suites**, 110 funcionales y 18 de infraestructura. La corrida completa con cobertura quedó interrumpida.                                                                                                         |
+| Cypress completo       | 9 casos en cuatro specs conservados. El **9/9** corresponde a la línea base de 4A. La ejecución de 4B queda pendiente.                                                                                                                       |
+| Cobertura global       | Línea base de 4A **99,15 % sentencias, 95,57 % ramas, 100 % funciones y 100 % líneas**. Los casos de 4B apuntan a los 12 brazos registrados. Los porcentajes nuevos siguen pendientes de medición. Los cuatro umbrales permanecen en 90 %.   |
+| Calidad integrada      | Pendiente. La aprobación requiere una corrida nueva, incluidos los resultados Cypress generados por esa misma ejecución.                                                                                                                     |
+| Integridad             | Las cuatro huellas de las sesiones originales coinciden. Lockfile SHA-256 `5030e58e9c53ba82d4dc98774145206d401d59f96ce8e62dc8d607349468ceb5`. Manifiesto, política de instalación, workflow, configuración Cypress y aplicación conservados. |
+
+La revisión automática interrumpió la corrida completa con cobertura al detectar un contacto con `dc.services.visualstudio.com`, destino externo de Application Insights. No se identificó qué componente del entorno originó el contacto. La calidad integrada y el bloque de estabilidad reutilizan esa corrida completa. Cypress requiere, además, Vite Preview, bloqueado en la revisión anterior. Se reservaron esas ejecuciones para la comprobación en Windows por el usuario.
+
+## Comparación de rendimiento
+
+| Bloque            | Alcance y cobertura                             | Mediana externa | Dispersión, mínimo–máximo |
+| ----------------- | ----------------------------------------------- | --------------: | ------------------------: |
+| P05               | 120 casos, cobertura, cuatro workers            |        15,923 s |           15,588–16,066 s |
+| P10               | 120 casos, cobertura, cuatro workers            |        15,137 s |           15,003–15,366 s |
+| P05 + P10         | Seis réplicas, excluidos los dos calentamientos |        15,477 s |           15,003–16,066 s |
+| Estabilidad de 4B | 128 casos previstos, cobertura, cuatro workers  |       Pendiente |                 Pendiente |
+
+En las réplicas de P05 y P10, el caso de publicación del informe duró entre 1007 y 1043 ms. En el calentamiento fallido de P01 llegó a 5018 ms para un límite de 5000 ms. En la corrida local de dos suites sin cobertura duró **111 ms** y quedó a **4889 ms** del límite. El caso nuevo de cancelación de un hijo duró 540 ms. Se conservaron estos resultados en `test-results/fase-4b/jest-aislado.json`. El alcance y la instrumentación de esa corrida difieren de P05 y P10. El bloque posterior deberá registrar el calentamiento, todas las réplicas, los fallos, la dispersión, el recuento y el margen individual frente a 5000 ms. La comparación global deberá considerar los ocho casos agregados y las condiciones de carga.
+
+## Comprobación pendiente en PowerShell 7
+
+Desde la raíz del repositorio y con los cambios comprometidos, ejecutar el bloque de estabilidad con las demás cargas intensivas detenidas. El script registra un calentamiento y tres réplicas válidas esperadas. Si alguna falla, conserva su informe y devuelve un código distinto de cero.
+
+```powershell
+./scripts/diagnosticar-jest.ps1 -Experimentos P05 -Fase 4b -CasosEsperados 128
+```
+
+La calidad integrada escribe directamente en `coverage/` y `test-results/`. Usar un árbol temporal independiente conserva los directorios históricos en el proyecto original. Ejecutar la calidad después del bloque de estabilidad para evitar cargas concurrentes.
+
+```powershell
+git worktree add --detach ..\vitafit-validacion-4b HEAD
+Push-Location ..\vitafit-validacion-4b
+try {
+  npm.cmd ci
+  if ($LASTEXITCODE -ne 0) { throw 'Falló npm ci.' }
+  npm.cmd run test:quality
+  if ($LASTEXITCODE -ne 0) { throw 'Falló la calidad integrada.' }
+} finally {
+  Pop-Location
+}
+```
+
+Los informes nuevos quedan en `coverage/jest-results.json`, `coverage/coverage-summary.json` y `test-results/cypress-results.json` del árbol de validación. Para comparar la duración del caso vulnerable, usar `casos.csv` en cada réplica y calcular `5000 - duration` en milisegundos.
+
+## Riesgos y fases posteriores
+
+En Fase 4C, conservar la advertencia de Vite como línea base de análisis y medir el coste de importaciones y transferencia antes de cambiar la configuración del empaquetado. En Fase 5, ejecutar el flujo integrado sobre Chrome y la compilación de producción en Windows y Linux. Mantener fijo el commit, navegador, alcance y cobertura al comparar workers en Linux. Registrar artefactos nuevos por corrida y distinguir si un fallo ocurre durante arranque, ejecución del navegador o publicación del informe.
