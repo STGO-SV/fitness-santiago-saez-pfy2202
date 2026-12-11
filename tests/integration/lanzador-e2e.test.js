@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -21,6 +21,7 @@ const aprobado = {
 const previo = JSON.stringify({ ...aprobado, origen: 'ejecución anterior' })
 let directorio
 let destino
+const limiteHijo = 3500
 
 beforeEach(async () => {
   directorio = await mkdtemp(join(tmpdir(), 'vitafit-lanzador-'))
@@ -31,11 +32,16 @@ afterEach(async () => {
   await rm(directorio, { recursive: true, force: true })
 })
 
-function ejecutar(codigo) {
+function ejecutar(
+  codigo,
+  opciones = [],
+  signal = AbortSignal.timeout(limiteHijo),
+) {
   return ejecutarConInforme(
     process.execPath,
-    ['--input-type=module', '-e', codigo],
+    [...opciones, '--input-type=module', '-e', codigo],
     directorio,
+    { signal },
   )
 }
 
@@ -45,45 +51,67 @@ await writeFile(process.env.VITAFIT_E2E_REPORT, ${JSON.stringify(texto)})
 `
 }
 
-test('el lanzador conserva el código de fallo si Preview fuerza un cierre temprano', () => {
-  const viteSimulado =
-    'data:text/javascript,export function preview() { process.exit() }'
+function precargar(nombreModulo, codigo) {
+  const modulo = 'data:text/javascript,' + encodeURIComponent(codigo)
   const precarga = `
     import { registerHooks } from 'node:module'
     registerHooks({
       resolve(nombre, contexto, siguiente) {
-        return nombre === 'vite'
-          ? { url: ${JSON.stringify(viteSimulado)}, shortCircuit: true }
+        return nombre === ${JSON.stringify(nombreModulo)}
+          ? { url: ${JSON.stringify(modulo)}, shortCircuit: true }
           : siguiente(nombre, contexto)
       },
     })
   `
-  const resultado = spawnSync(
+  return ['--import', 'data:text/javascript,' + encodeURIComponent(precarga)]
+}
+
+test('el lanzador conserva el código de fallo si Preview fuerza un cierre temprano', async () => {
+  const hijo = spawn(
     process.execPath,
     [
-      '--import',
-      'data:text/javascript,' + encodeURIComponent(precarga),
+      ...precargar('vite', 'export function preview() { process.exit() }'),
       'scripts/ejecutar-e2e.js',
     ],
-    { encoding: 'utf8', env: { ...process.env, E2E_PORT: '4187' } },
+    {
+      stdio: 'ignore',
+      env: { ...process.env, E2E_PORT: '4187' },
+      signal: AbortSignal.timeout(limiteHijo),
+    },
   )
-  expect(resultado.error).toBeUndefined()
-  expect(resultado.signal).toBeNull()
-  expect(resultado.status).toBe(1)
+  await expect(esperarProceso(hijo)).rejects.toThrow('código 1 (0x1)')
 })
 
 test('publica el informe nuevo del evento after:run y reemplaza el informe anterior', async () => {
   await writeFile(destino, previo)
-  const informe = await ejecutar(`
+  const informe = await ejecutar(
+    `
 import config from './cypress.config.js'
 let registrar
 config.e2e.setupNodeEvents((evento, callback) => {
   if (evento === 'after:run') registrar = callback
 })
 await registrar(${JSON.stringify(aprobado)})
-`)
+`,
+    precargar('cypress', 'export const defineConfig = (config) => config'),
+  )
   expect(informe).toEqual(aprobado)
   expect(JSON.parse(await readFile(destino, 'utf8'))).toEqual(aprobado)
+  expect(await readdir(directorio)).toEqual(['cypress-results.json'])
+})
+
+test('cancela un hijo que queda activo y conserva el informe publicado', async () => {
+  await writeFile(destino, previo)
+  const consulta = ejecutar(
+    'setInterval(() => {}, 1000)',
+    [],
+    AbortSignal.timeout(500),
+  )
+  await expect(consulta).rejects.toMatchObject({
+    message: 'Se canceló el proceso de Cypress.',
+    cause: { name: 'AbortError' },
+  })
+  expect(await readFile(destino, 'utf8')).toBe(previo)
   expect(await readdir(directorio)).toEqual(['cypress-results.json'])
 })
 
@@ -99,6 +127,19 @@ test('rechaza la imposibilidad de iniciar el ejecutable', async () => {
     ejecutarConInforme(join(directorio, 'cypress-ausente'), [], directorio),
   ).rejects.toThrow('No se pudo iniciar Cypress')
   expect(await readdir(directorio)).toEqual([])
+})
+
+test('espera el cierre del hijo antes de propagar la cancelación', async () => {
+  const hijo = new EventEmitter()
+  const causa = Object.assign(new Error('cancelado'), { name: 'AbortError' })
+  const salida = esperarProceso(hijo).catch(() => 'cancelado')
+  hijo.emit('error', causa)
+  await Promise.resolve()
+  expect(await Promise.race([salida, Promise.resolve('pendiente')])).toBe(
+    'pendiente',
+  )
+  hijo.emit('close', null, 'SIGTERM')
+  await expect(salida).resolves.toBe('cancelado')
 })
 
 test.each([

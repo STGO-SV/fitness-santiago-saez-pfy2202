@@ -6,10 +6,19 @@ export const variableInforme = 'VITAFIT_E2E_REPORT'
 
 export function esperarProceso(hijo) {
   return new Promise((resolver, rechazar) => {
+    let error
     hijo.once('error', (cause) => {
-      rechazar(new Error('No se pudo iniciar Cypress.', { cause }))
+      const mensaje =
+        cause.name === 'AbortError'
+          ? 'Se canceló el proceso de Cypress.'
+          : 'No se pudo iniciar Cypress.'
+      error = new Error(mensaje, { cause })
     })
     hijo.once('close', (codigo, senal) => {
+      if (error) {
+        rechazar(error)
+        return
+      }
       if (codigo === 0 && !senal) {
         resolver()
         return
@@ -75,7 +84,12 @@ async function leerInforme(ruta) {
   return informe
 }
 
-export async function ejecutarConInforme(ejecutable, argumentos, directorio) {
+export async function ejecutarConInforme(
+  ejecutable,
+  argumentos,
+  directorio,
+  { signal } = {},
+) {
   const destino = resolve(directorio)
   await mkdir(destino, { recursive: true })
   const temporal = await mkdtemp(join(destino, 'cypress-'))
@@ -84,6 +98,7 @@ export async function ejecutarConInforme(ejecutable, argumentos, directorio) {
     const hijo = spawn(ejecutable, argumentos, {
       stdio: ['ignore', 'inherit', 'inherit'],
       env: { ...process.env, [variableInforme]: ruta },
+      signal,
     })
     await esperarProceso(hijo)
     const informe = await leerInforme(ruta)
