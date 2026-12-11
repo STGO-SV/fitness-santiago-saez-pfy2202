@@ -46,6 +46,26 @@ test('notifica errores de lectura', () => {
   expect(leerPlan()).toEqual({ plan: crearPlan(), aviso: 'lectura' })
 })
 
+test.each(['fechaIncorporacion', 'fechaCompletado'])(
+  'rechaza una fecha numérica en %s y conserva intacto el registro',
+  (campo) => {
+    const texto = JSON.stringify({
+      version: 1,
+      entrenamientos: [
+        {
+          entrenamientoId: id,
+          fechaIncorporacion: fecha,
+          fechaCompletado: fecha,
+          [campo]: Date.parse(fecha),
+        },
+      ],
+    })
+    window.localStorage.setItem(clavePlan, texto)
+    expect(leerPlan()).toEqual({ plan: crearPlan(), aviso: 'invalido' })
+    expect(window.localStorage.getItem(clavePlan)).toBe(texto)
+  },
+)
+
 test.each([
   ['QuotaExceededError', 'cuota'],
   ['SecurityError', 'escritura'],

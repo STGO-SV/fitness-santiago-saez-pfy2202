@@ -1,5 +1,5 @@
 import { StrictMode, Suspense, use } from 'react'
-import { act, render, screen, within, waitFor } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { HashRouter, Route, Routes, useLocation } from 'react-router'
@@ -510,7 +510,5 @@ test('informa un error y se recupera al reintentar el servicio REST', async () =
   servidor.resetHandlers()
   await usuario.click(screen.getByRole('button', { name: 'Reintentar' }))
   await screen.findByText('12 entrenamientos encontrados')
-  await waitFor(() =>
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
-  )
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })

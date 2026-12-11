@@ -2,13 +2,16 @@ import { jest } from '@jest/globals'
 import { StrictMode } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { graphql } from 'msw/graphql'
 import { http, HttpResponse } from 'msw/http'
 import App from '../../src/App.jsx'
+import PlanProvider from '../../src/context/PlanProvider.jsx'
+import { usePlan } from '../../src/hooks/usePlan.js'
 import { rutasApi } from '../../src/utils/rutasApi.js'
 import { clavePlan } from '../../src/utils/persistenciaPlan.js'
 import { servidor } from '../setup/servidor.js'
 
-const { catalogo } = rutasApi()
+const { catalogo, detalle } = rutasApi()
 const id = 'fuerza-funcional'
 const fecha = '2026-12-10T04:30:00.000Z'
 const entrada = (entrenamientoId = id) => ({
@@ -49,6 +52,85 @@ async function agregar(usuario) {
     await screen.findByRole('button', { name: 'Añadir a mi plan' }),
   )
 }
+
+function SondaPlan({ acciones }) {
+  const { plan, cambiar } = usePlan()
+  return (
+    <>
+      <button type="button" onClick={() => acciones(cambiar)}>
+        Actualizar plan
+      </button>
+      <ul aria-label="Entrenamientos del plan">
+        {plan.entrenamientos.map(({ entrenamientoId, fechaCompletado }) => (
+          <li key={entrenamientoId}>
+            {entrenamientoId} {fechaCompletado ? 'completado' : 'pendiente'}
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function abrirSonda(acciones) {
+  render(
+    <StrictMode>
+      <PlanProvider>
+        <SondaPlan acciones={acciones} />
+      </PlanProvider>
+    </StrictMode>,
+  )
+}
+
+test('aplica dos altas y un cumplimiento en un turno y omite la escritura duplicada', async () => {
+  const otro = 'cardio-continuo'
+  const escribir = jest.spyOn(Storage.prototype, 'setItem')
+  abrirSonda((cambiar) => {
+    cambiar('incorporar', id, 'Fuerza funcional')
+    cambiar('incorporar', otro, 'Cardio continuo')
+    cambiar('incorporar', id, 'Fuerza funcional')
+    cambiar('completar', id, 'Fuerza funcional')
+  })
+  await userEvent.setup().click(boton('Actualizar plan'))
+  expect(
+    within(screen.getByRole('list', { name: 'Entrenamientos del plan' }))
+      .getAllByRole('listitem')
+      .map((fila) => fila.textContent),
+  ).toEqual([id + ' completado', otro + ' pendiente'])
+  expect(escribir).toHaveBeenCalledTimes(3)
+  expect(escribir.mock.calls.map(([clave]) => clave)).toEqual(
+    Array(3).fill(clavePlan),
+  )
+  const [alta, segundaAlta, final] = escribir.mock.calls.map(([, datos]) =>
+    JSON.parse(datos),
+  )
+  expect(alta.entrenamientos).toEqual([
+    { ...entrada(), fechaIncorporacion: expect.any(String) },
+  ])
+  expect(segundaAlta.entrenamientos).toEqual([
+    alta.entrenamientos[0],
+    { ...entrada(otro), fechaIncorporacion: expect.any(String) },
+  ])
+  expect(final.entrenamientos).toEqual([
+    { ...alta.entrenamientos[0], fechaCompletado: expect.any(String) },
+    segundaAlta.entrenamientos[1],
+  ])
+  expect(almacenado()).toEqual(final)
+})
+
+test('al retroceder el reloj conserva la fecha de incorporación como mínimo al completar', () => {
+  persistir(entrada())
+  abrirSonda((cambiar) => cambiar('completar', id, 'Fuerza funcional'))
+  jest.useFakeTimers({ now: new Date('2026-12-09T04:30:00.000Z') })
+  try {
+    fireEvent.click(boton('Actualizar plan'))
+    expect(screen.getByText(id + ' completado')).toBeVisible()
+    expect(almacenado().entrenamientos).toEqual([
+      { ...entrada(), fechaCompletado: fecha },
+    ])
+  } finally {
+    jest.useRealTimers()
+  }
+})
 
 test('carga un plan válido antes del primer render y StrictMode no escribe al inicializar', async () => {
   persistir(entrada())
@@ -189,8 +271,11 @@ test('presenta carga, fallo temporal y reintento antes de clasificar un ID como 
     }),
   )
   const { usuario } = abrir('/mi-plan')
-  expect(screen.getByRole('status')).toHaveTextContent('Cargando metadatos')
-  liberar.resolve()
+  try {
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando metadatos')
+  } finally {
+    liberar.resolve()
+  }
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'No pudimos cargar los metadatos',
   )
@@ -212,11 +297,83 @@ test('presenta carga, fallo temporal y reintento antes de clasificar un ID como 
   expect(
     tarjeta.getByRole('button', { name: 'Eliminar: rutina-retirada' }),
   ).toBeVisible()
+  const resumen = within(
+    screen.getByRole('region', { name: 'Resumen del plan' }),
+  )
+  for (const [etiqueta, valor] of [
+    ['Planificados', '1'],
+    ['Completados', '0'],
+    ['Pendientes', '1'],
+  ]) {
+    expect(resumen.getByText(etiqueta).nextElementSibling.textContent).toBe(
+      valor,
+    )
+  }
+})
+
+test('al revertir desde Completados retira la tarjeta y mueve el foco al título del plan', async () => {
+  persistir({ ...entrada(), fechaCompletado: fecha })
+  const { usuario } = abrir('/mi-plan')
+  await screen.findByRole('heading', { name: 'Fuerza funcional' })
+  const filtro = screen.getByLabelText('Filtrar por estado')
+  await usuario.selectOptions(filtro, 'completados')
+  await usuario.click(boton('Revertir cumplimiento'))
+  expect(screen.queryByRole('article')).not.toBeInTheDocument()
   expect(
-    within(
-      screen.getByRole('region', { name: 'Resumen del plan' }),
-    ).getAllByText('1'),
-  ).toHaveLength(2)
+    screen.getByText('No hay entrenamientos para este filtro.'),
+  ).toBeVisible()
+  expect(titulo('Mi plan de entrenamiento')).toHaveFocus()
+  expect(filtro).toHaveValue('completados')
+  expect(almacenado().entrenamientos).toEqual([entrada()])
+})
+
+test('conserva categoría y dificultad desconocidas en el catálogo, la ficha y el plan', async () => {
+  const datos = {
+    id,
+    titulo: 'Entrenamiento de equilibrio',
+    descripcion: 'Descripción devuelta por el servicio.',
+    categoria: 'equilibrio',
+    dificultad: 'adaptable',
+    duracionMinutos: 30,
+  }
+  servidor.use(
+    http.get(catalogo, () => HttpResponse.json([datos])),
+    graphql.link(detalle).query('ObtenerEntrenamiento', () =>
+      HttpResponse.json({
+        data: {
+          entrenamiento: { ...datos, caloriasEstimadas: 100, ejercicios: [] },
+        },
+      }),
+    ),
+  )
+  const { usuario } = abrir('/entrenamientos')
+  const tarjeta = within(await screen.findByRole('article'))
+  expect(tarjeta.getByText(datos.categoria)).toBeVisible()
+  expect(tarjeta.getByText(datos.dificultad)).toBeVisible()
+  await usuario.click(
+    tarjeta.getByRole('link', { name: 'Ver entrenamiento: ' + datos.titulo }),
+  )
+  await screen.findByRole('heading', { name: datos.titulo, level: 1 })
+  expect(screen.getByText(datos.categoria)).toBeVisible()
+  const resumen = within(
+    screen.getByRole('region', { name: 'Resumen del entrenamiento' }),
+  )
+  expect(resumen.getByText(datos.dificultad)).toBeVisible()
+  const barras = [
+    ...resumen
+      .getByText('Dificultad')
+      .querySelectorAll('svg[aria-hidden="true"] rect'),
+  ]
+  expect(barras.map((barra) => barra.getAttribute('fill'))).toEqual([
+    'none',
+    'none',
+    'none',
+  ])
+  await agregar(usuario)
+  await usuario.click(enlace('Ver mi plan'))
+  const tarjetaPlan = within(await screen.findByRole('article'))
+  expect(tarjetaPlan.getByText(datos.categoria)).toBeVisible()
+  expect(tarjetaPlan.getByText(datos.dificultad)).toBeVisible()
 })
 
 test('cancela con Escape y solo elimina tras confirmar, con destinos de foco distintos', async () => {
@@ -293,6 +450,8 @@ test.each([
 ])(
   'advierte %s y sigue funcionando hasta poder guardar el plan',
   async (error, texto) => {
+    persistir(entrada('cardio-continuo'))
+    const anterior = localStorage.getItem(clavePlan)
     const escribir = jest
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {
@@ -305,9 +464,24 @@ test.each([
     expect(
       await screen.findByRole('heading', { name: 'Fuerza funcional' }),
     ).toBeVisible()
+    await usuario.click(boton('Reintentar guardado'))
+    expect(screen.getByText(texto)).toBeVisible()
+    expect(screen.getByText('El plan sigue en memoria.')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+    expect(titulo('Fuerza funcional')).toBeVisible()
+    expect(localStorage.getItem(clavePlan)).toBe(anterior)
     escribir.mockRestore()
     await usuario.click(boton('Reintentar guardado'))
-    expect(almacenado().entrenamientos).toHaveLength(1)
+    expect(almacenado().entrenamientos).toEqual([
+      entrada('cardio-continuo'),
+      { ...entrada(), fechaIncorporacion: expect.any(String) },
+    ])
+    expect(
+      screen.getByText('El plan se guardó correctamente.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(texto)).not.toBeInTheDocument()
   },
 )
 

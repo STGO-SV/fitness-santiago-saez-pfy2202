@@ -5,7 +5,8 @@ param(
     [string[]] $Experimentos = @('P01','P02','P03','P04','P05','P06','P07','P08'),
     [ValidateRange(3, 30)] [int] $Mediciones = 3,
     [ValidateRange(1, 64)] [int] $WorkersP09 = 2,
-    [ValidateRange(1, 10000)] [int] $CasosEsperados = 120,
+    [ValidateRange(1, 10000)] [int] $CasosEsperados = 128,
+    [ValidateSet('4a','4b')] [string] $Fase = '4a',
     [switch] $MuestrearRecursos,
     [switch] $SoloPlan
 )
@@ -81,7 +82,7 @@ Confirmar-Referencia
 
 $codigoFallido = $false
 $marca = [DateTimeOffset]::UtcNow.ToString('yyyyMMdd-HHmmss')
-$salida = Join-Path $raiz ('test-results/fase-4a/' + $marca + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$salida = Join-Path $raiz ("test-results/fase-$Fase/" + $marca + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $salida -Force | Out-Null
 $cache = Join-Path $salida 'cache-jest'
 $opcionesBase = @('--experimental-vm-modules', $jest, "--cacheDirectory=$cache", '--seed=42004')
@@ -218,8 +219,8 @@ foreach ($variante in $plan) {
         $tiempo = [regex]::Match((($log ?? '') -replace '\x1B\[[0-9;]*m',''), '(?m)^Time:\s+(\d+(?:\.\d+)?) s')
         $totalEsperado = switch ($variante.suite) {
             'interfaz.test.jsx' { 17 }
-            'lanzador-e2e.test.js' { 16 }
-            'plan-personal.test.jsx' { 10 }
+            'lanzador-e2e.test.js' { 18 }
+            'plan-personal.test.jsx' { 14 }
             'detalle-entrenamiento.test.jsx' { 8 }
             default { $CasosEsperados }
         }
