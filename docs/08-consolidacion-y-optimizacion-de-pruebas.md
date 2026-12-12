@@ -44,12 +44,12 @@ Se evaluó trasladar suites deterministas a Node. El lanzador ya se ejecuta all�
 | Compilación Vite 8.3.5 | Aprobada. Se mantiene la advertencia de tamaño. JavaScript 756,35 kB / 264,26 kB gzip y CSS 14,14 kB / 3,53 kB gzip.                                                                                                                         |
 | Jest acotado           | **28/28 en dos suites**, incluidos 18 casos de infraestructura y 10 de persistencia.                                                                                                                                                         |
 | Jest completo          | **128/128 en 16 suites**, 110 funcionales y 18 de infraestructura, en las cuatro corridas Windows del usuario.                                                                                                                               |
-| Cypress completo       | 9 casos en cuatro specs conservados. El **9/9** corresponde a la línea base de 4A. La ejecución de 4B queda pendiente.                                                                                                                       |
+| Cypress completo       | **9/9 en cuatro specs**, cero fallos, pendientes u omitidas. Cypress 16.4.0 y Chrome 158.0.8127.109 en Windows.                                                                                                                              |
 | Cobertura global       | **100 % en las cuatro métricas** en las cuatro corridas. Se ejecutaron las 271 ramas, incluidas las 12 pendientes de 4A. Los cuatro umbrales permanecen en 90 %.                                                                             |
-| Calidad integrada      | Pendiente. La aprobación requiere una corrida nueva, incluidos los resultados Cypress generados por esa misma ejecución.                                                                                                                     |
+| Calidad integrada      | **Aprobada en Windows**, según la ejecución comunicada por el usuario y los informes nuevos de Jest, cobertura y Cypress. **137/137** casos, 119 funcionales y 18 de infraestructura.                                                        |
 | Integridad             | Las cuatro huellas de las sesiones originales coinciden. Lockfile SHA-256 `5030e58e9c53ba82d4dc98774145206d401d59f96ce8e62dc8d607349468ceb5`. Manifiesto, política de instalación, workflow, configuración Cypress y aplicación conservados. |
 
-La revisión automática interrumpió la corrida de Codex con cobertura al detectar un contacto con un destino externo de Application Insights. El usuario completó después el bloque de estabilidad en Windows. Sigue pendiente acreditar la ejecución integrada con un informe Cypress nuevo.
+La revisión automática interrumpió la corrida de Codex con cobertura al detectar contacto con un destino externo de Application Insights. La validación posterior se ejecutó en Windows por el usuario.
 
 ## Comparación de rendimiento
 
@@ -71,24 +71,17 @@ El usuario ejecutó el bloque de estabilidad en PowerShell 7.7.1 y Node 24.11.0 
 
 La mediana externa aumentó un **28,32 %** frente a la mediana combinada de P05 y P10. El rango externo de las réplicas fue **0,664 s** y la mediana interna fue **19,140 s**. La suite ahora incluye ocho casos más y el bloque no registra las cargas concurrentes. Estas diferencias impiden atribuir el aumento global a un cambio específico. El caso vulnerable pasó de 1007–1043 ms en las réplicas históricas a **96–110 ms** en las nuevas. En la corrida aislada de Codex había durado 111 ms.
 
-## Comprobación integrada pendiente en PowerShell 7
+## Evidencia de calidad integrada en Windows
 
-La calidad integrada escribe directamente en `coverage/` y `test-results/`. Usar un árbol temporal independiente conserva los directorios históricos en el proyecto original. Ejecutar la calidad después del bloque de estabilidad para evitar cargas concurrentes.
+El usuario confirmó la ejecución satisfactoria de `npm.cmd run test:quality` el 12 de diciembre de 2026. Se verificó el árbol de validación limpio en `fed2952`, con el mismo lockfile del proyecto. Jest inició a las 01:56:41 y Cypress finalizó a las 01:57:27, hora de Chile continental. Jest aprobó 128 casos en 16 suites con 100 % de cobertura global. Cypress aprobó nueve casos en cuatro specs. Su informe registra 12,287 s de pruebas. Los pasos de ESLint, Prettier y compilación constan en la confirmación de la ejecución integrada. Los artefactos verificados acreditan Jest, cobertura y Cypress.
 
-```powershell
-git worktree add --detach ..\vitafit-validacion-4b HEAD
-Push-Location ..\vitafit-validacion-4b
-try {
-  npm.cmd ci
-  if ($LASTEXITCODE -ne 0) { throw 'Falló npm ci.' }
-  npm.cmd run test:quality
-  if ($LASTEXITCODE -ne 0) { throw 'Falló la calidad integrada.' }
-} finally {
-  Pop-Location
-}
-```
+Se conservaron copias íntegras bajo `test-results/fase-4b/20261212-045727-calidad/`. Los informes históricos del proyecto y los archivos del árbol de validación se preservaron.
 
-Los informes nuevos quedan en `coverage/jest-results.json`, `coverage/coverage-summary.json` y `test-results/cypress-results.json` del árbol de validación. Para comparar la duración del caso vulnerable, usar `casos.csv` en cada réplica y calcular `5000 - duration` en milisegundos.
+| Informe                 | SHA-256                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `jest-results.json`     | `ca3b449dbb3d1eb6a5e5e5481b3035784b7bfb4319ce0cec25779428feef1376` |
+| `coverage-summary.json` | `3214683445da99edd7878d49c44c782ac0d4586dba9b2d2533f4f8e347a1d5bb` |
+| `cypress-results.json`  | `dbfef12bf18e0746d0cd07c6c029aa37017d8eaa81ba14c3997c7540cf7c2ebb` |
 
 ## Riesgos y fases posteriores
 
