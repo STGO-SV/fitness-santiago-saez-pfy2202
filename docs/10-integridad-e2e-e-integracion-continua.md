@@ -96,3 +96,11 @@ try {
 Para un diagnóstico local de un solo spec cuando `dist/` ya existe, ejecutar `npm.cmd run test:e2e:dist -- --spec cypress/e2e/plan.cy.js`. El diagnóstico no cuenta como regresión completa.
 
 El [detalle de la ejecución en GitHub Actions](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/48937880796) permite consultar los registros y descargar el artefacto de esa corrida. En futuras corridas, comprobar el SHA, la conclusión del job y sus informes.
+
+## Preparación de GitHub Pages
+
+El trabajo de calidad conserva la secuencia acreditada en la ejecución `48937880796`. En los push o despachos manuales de `main`, verifica el checkout y los recursos del mismo `dist/` que probó Cypress. `actions/upload-pages-artifact@v4` carga solo ese directorio, con un nombre que incorpora el SHA y el intento de ejecución. La comprobación excluye fuentes, mapas, informes y otros archivos ajenos a C01. Vite ya define la subruta de producción en `ruta-produccion.js`, por lo que el workflow no necesita aplicar configuración adicional de Pages a la compilación.
+
+El trabajo `desplegar` requiere la aprobación íntegra de `calidad` y consume su artefacto dentro de la misma ejecución mediante `actions/deploy-pages@v4`. Solo ese trabajo recibe `pages: write` e `id-token: write`, y el entorno `github-pages` registra la URL resultante. La cola serializa los despliegues. Una comprobación de la cabeza de `main` inmediatamente antes de publicar descarta ejecuciones atrasadas. Los pull requests mantienen el flujo de calidad sin desplegar.
+
+La validación local incluye la compilación, el inventario y las referencias de `dist/`, casos negativos del verificador y revisión dirigida de la estructura, los permisos, las dependencias y los contextos del workflow. `actionlint` no estaba disponible. El primer despliegue y la verificación del entorno remoto quedan para Fase 7 con autorización expresa. [Workflows personalizados de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)

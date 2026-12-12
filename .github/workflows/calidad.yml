@@ -14,6 +14,8 @@ jobs:
   calidad:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      artefacto_pages: ${{ steps.preparar_pages.outputs.nombre }}
     defaults:
       run:
         shell: bash
@@ -59,3 +61,50 @@ jobs:
             cypress/screenshots/
             cypress/videos/
           if-no-files-found: ignore
+      - name: Verificar y nombrar el dist validado
+        id: preparar_pages
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/verificar-dist-pages.js
+          printf 'nombre=github-pages-%s-%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Guardar el dist validado para Pages
+        if: steps.preparar_pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          name: ${{ steps.preparar_pages.outputs.nombre }}
+          path: dist/
+
+  desplegar:
+    needs: calidad
+    if: needs.calidad.result == 'success' && needs.calidad.outputs.artefacto_pages != '' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      queue: max
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Comprobar que el SHA sigue vigente en main
+        id: vigencia
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha_actual="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$sha_actual" == "$GITHUB_SHA" ]]; then
+            echo 'publicar=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'El SHA validado ya no es el extremo de main. Se omite el despliegue.'
+          fi
+      - name: Desplegar en GitHub Pages
+        id: pages
+        if: steps.vigencia.outputs.publicar == 'true'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.calidad.outputs.artefacto_pages }}
