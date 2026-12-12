@@ -58,3 +58,5 @@ El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cad
 [Auditoría de pruebas y rendimiento](docs/07-auditoria-de-pruebas-y-rendimiento.md)
 
 [Consolidación y optimización de pruebas](docs/08-consolidacion-y-optimizacion-de-pruebas.md)
+
+[Optimización del empaquetado](docs/09-optimizacion-del-empaquetado.md)
