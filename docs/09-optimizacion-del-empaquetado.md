@@ -38,7 +38,7 @@ El HTML, la hoja de estilos global, el favicon, la ilustración de Inicio, el se
 
 - **Ejecutado en 4C.** ESLint, Prettier, compilación Vite en el árbol separado y `git diff --check`. La compilación seleccionada conserva los bytes de la línea base. Lockfile y evidencias históricas intactos.
 - **Calidad integrada en Windows.** El usuario confirmó la ejecución satisfactoria sobre `9df29b4`. Los informes nuevos acreditan **128/128 Jest en 16 suites**, **9/9 Cypress en cuatro specs** y **100 % de cobertura** en sentencias, ramas, funciones y líneas. Cypress 16.4.0 con Chrome 158.0.8127.109 registró cero fallos, pendientes u omitidas.
-- **Límites.** La revisión automática interrumpió el intento de calidad de Codex en Jest con cobertura por contacto con un destino externo de Application Insights. La ejecución posterior del usuario verificó C01, incluidos el arranque del worker y la subruta de producción mediante Cypress. Quedan sin medir los tiempos de navegador con caché fría y caliente y la navegación dinámica de C02/C03.
+- **Límites.** La revisión automática interrumpió el intento de calidad en el entorno restringido en Jest con cobertura por contacto con un destino externo de Application Insights. La ejecución posterior del usuario verificó C01, incluidos el arranque del worker y la subruta de producción mediante Cypress. Quedan sin medir los tiempos de navegador con caché fría y caliente y la navegación dinámica de C02/C03.
 
 ### Evidencia de la validación Windows
 

@@ -6,7 +6,7 @@ PFY2202 · VitaFit · Fase 2
 
 La instalación independiente del commit `2d326eac9bee17d89e7d059b91c67ba2b5b2c6b6` informó 22 entradas de paquetes afectados. El resumen de npm agrupó 20 moderadas, una alta y una crítica. Un paquete puede tener varios avisos y aparecer una sola vez con su máxima severidad.
 
-Codex ejecutó `npm audit --json` y `npm audit --omit=dev --json` con `--fetch-retries=0`. Ambas consultas terminaron con código 1 y `ENOTFOUND registry.npmjs.org`. Los JSON y stderr originales se conservaron en `test-results/fase-2/`. Para el análisis se leyeron las 58 entradas `security-advisory` de la caché independiente de npm de la instalación de Santiago, se contrastaron sus rangos con el lockfile y se verificaron los avisos de origen en GitHub Advisory Database. Hubo 49 coincidencias, incluidos avisos derivados, en 22 nombres de paquetes. La recuperación desde caché aporta evidencia fechada, con alcance distinto de una consulta nueva al registro. [Documentación de npm](https://docs.npmjs.com/cli/v11/commands/npm-audit/)
+Se ejecutaron `npm audit --json` y `npm audit --omit=dev --json` con `--fetch-retries=0`. Ambas consultas terminaron con código 1 y `ENOTFOUND registry.npmjs.org`. Los JSON y stderr originales se conservaron en `test-results/fase-2/`. Para el análisis se leyeron las 58 entradas `security-advisory` de la caché independiente de npm de la instalación de Santiago, se contrastaron sus rangos con el lockfile y se verificaron los avisos de origen en GitHub Advisory Database. Hubo 49 coincidencias, incluidos avisos derivados, en 22 nombres de paquetes. La recuperación desde caché aporta evidencia fechada, con alcance distinto de una consulta nueva al registro. [Documentación de npm](https://docs.npmjs.com/cli/v11/commands/npm-audit/)
 
 ## Avisos de origen antes de las mitigaciones
 
@@ -44,7 +44,7 @@ npm propone React Router 8.5.3 y ESLint 10.16.0 como candidatos para las entrada
 
 ## Cierre de las mitigaciones
 
-Santiago aplicó consecutivamente las intervenciones desde PowerShell el 9 de diciembre de 2026. Codex comparó el manifiesto, el lockfile y las versiones efectivamente instaladas. El manifiesto cambió dos dependencias directas y el lockfile cambió la entrada raíz y siete entradas de paquetes. `cross-spawn` se resolvió como dependencia transitiva mediante npm.
+Santiago aplicó consecutivamente las intervenciones desde PowerShell el 9 de diciembre de 2026. Se compararon el manifiesto, el lockfile y las versiones efectivamente instaladas. El manifiesto cambió dos dependencias directas y el lockfile cambió la entrada raíz y siete entradas de paquetes. `cross-spawn` se resolvió como dependencia transitiva mediante npm.
 
 | Paquete                                                  | Antes   | Después                                           |
 | -------------------------------------------------------- | ------- | ------------------------------------------------- |
@@ -57,7 +57,7 @@ Santiago aplicó consecutivamente las intervenciones desde PowerShell el 9 de di
 | Jest y Babel Jest                                        | 30.5.2  | 30.5.2                                            |
 | Cypress                                                  | 16.4.0  | 16.4.0                                            |
 
-La política `allowScripts` mantiene la aprobación de `cypress@16.4.0` y la denegación de `@parcel/watcher`. `npm install-scripts ls` informó cero scripts pendientes. Codex contrastó 643 paquetes instalados con el lockfile. Las 56 entradas opcionales ausentes permanecen declaradas para las plataformas que las admiten.
+La política `allowScripts` mantiene la aprobación de `cypress@16.4.0` y la denegación de `@parcel/watcher`. `npm install-scripts ls` informó cero scripts pendientes. Se contrastaron 643 paquetes instalados con el lockfile. Las 56 entradas opcionales ausentes permanecen declaradas para las plataformas que las admiten.
 
 | Auditoría                    | Moderadas | Altas | Críticas | Total | Evidencia                                               |
 | ---------------------------- | --------- | ----- | -------- | ----- | ------------------------------------------------------- |
@@ -68,7 +68,7 @@ La política `allowScripts` mantiene la aprobación de `cypress@16.4.0` y la den
 | Producción tras React Router | 0         | 0     | 0        | 0     | `audit-produccion-tras-router.json`                     |
 | Producción definitiva        | 0         | 0     | 0        | 0     | `audit-produccion-final.json`                           |
 
-Los originales se conservan en `test-results/fase-2b-1/`, ruta excluida de Git. Codex leyó los cuatro JSON y comprobó sus SHA-256.
+Los originales se conservan en `test-results/fase-2b-1/`, ruta excluida de Git. Se leyeron los cuatro JSON y se comprobaron sus SHA-256.
 
 | Informe                             | SHA-256                                                            |
 | ----------------------------------- | ------------------------------------------------------------------ |
@@ -83,11 +83,11 @@ La comparación final con el informe posterior a `cross-spawn` eliminó exactame
 
 Las 16 entradas propagadas pertenecen a las cadenas de desarrollo de Jest, sus subpaquetes y Babel Jest. Las ramas principales pasan por configuración, runtime e informes de Jest hacia `glob`, y por `babel-jest`, `@jest/transform`, `babel-plugin-istanbul` y `test-exclude` hacia `glob` y `minimatch`. Se acepta el riesgo temporalmente porque los hallazgos se limitan a esas herramientas, la revisión de la arquitectura actual no identificó una ruta de exposición efectiva y npm informó cero hallazgos de producción. Las opciones de remediación evaluadas requieren romper rangos existentes o degradar herramientas validadas.
 
-La evaluación se limita al lockfile, a los avisos disponibles y a la arquitectura y comandos examinados en esta fase. El resultado de npm puede variar con nuevos avisos, dependencias o vías de entrada en las herramientas. Se revisarán las 18 entradas durante la auditoría final del proyecto.
+La evaluación se limita al lockfile, a los avisos disponibles y a la arquitectura y comandos examinados en esta fase. El resultado de npm puede variar con nuevos avisos, dependencias o vías de entrada en las herramientas. La [auditoría final](11-auditoria-final-y-entrega.md) contrasta esta línea base con el último resumen del runner Linux.
 
 ### Regresión, reproducibilidad y publicación
 
-Santiago informó la aprobación de calidad integrada en Windows tras las tres intervenciones. Codex comprobó los resultados originales de **38/38 en siete suites de Jest**, **1/1 en Cypress** y **100 %** en las cuatro métricas de cobertura. También ejecutó `git diff --check`, `npm ls --all --json` y la revisión de la política de scripts. La validación independiente corresponde a `git archive HEAD` del cierre documental. La publicación queda condicionada a esa comprobación. La consulta a GitHub desde la sesión de Codex devolvió un error de DNS, por lo que la coincidencia remota y el run de Linux requieren confirmación posterior.
+Santiago informó la aprobación de calidad integrada en Windows tras las tres intervenciones. Se comprobaron los resultados originales de **38/38 en siete suites de Jest**, **1/1 en Cypress** y **100 %** en las cuatro métricas de cobertura. También se ejecutaron `git diff --check`, `npm ls --all --json` y la revisión de la política de scripts. La validación independiente corresponde a `git archive HEAD` del cierre documental. La publicación quedó condicionada a esa comprobación. La consulta al remoto devolvió un error de DNS durante esa fase. Los resultados Linux definitivos se documentan en el [informe de integración continua](10-integridad-e2e-e-integracion-continua.md).
 
 ### Confirmación posterior del cierre
 

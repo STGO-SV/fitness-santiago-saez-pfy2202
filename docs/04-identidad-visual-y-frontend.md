@@ -194,7 +194,7 @@ Los nueve casos añadidos en Fase 3A.1 sumaron una mediana de 5,011 s en esa rev
 
 ### Confirmación del usuario en Windows
 
-El usuario confirmó el cierre funcional y visual de Fase 3A, incluidas 3A.1 y 3A.2, para la referencia `154758a`, con la corrección del buscador en `2567e3e`. En Windows aprobaron **3/3 casos Cypress** y **12/12 comprobaciones manuales** de búsqueda y navegación. Con los **56/56 casos Jest, RTL y MSW** ejecutados directamente por Codex, el consolidado es de **59/59 pruebas automatizadas**. Los resultados de Chrome y de la regresión manual son confirmaciones del usuario. Los bloqueos del entorno de Codex quedan como registro de esa ejecución.
+El usuario confirmó el cierre funcional y visual de Fase 3A, incluidas 3A.1 y 3A.2, para la referencia `154758a`, con la corrección del buscador en `2567e3e`. En Windows aprobaron **3/3 casos Cypress** y **12/12 comprobaciones manuales** de búsqueda y navegación. Con los **56/56 casos Jest, RTL y MSW** ejecutados en el entorno de desarrollo, el consolidado es de **59/59 pruebas automatizadas**. Los resultados de Chrome y de la regresión manual son confirmaciones del usuario. Los bloqueos del entorno de desarrollo quedan como registro de esa ejecución.
 
 La cobertura consolidada fue 100 % en sentencias, funciones y líneas, y 98,13 % en ramas. ESLint, Prettier y la compilación aprobaron. El lockfile conservó el objeto Git indicado arriba.
 

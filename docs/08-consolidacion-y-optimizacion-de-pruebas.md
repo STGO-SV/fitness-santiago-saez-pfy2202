@@ -8,7 +8,7 @@ Referencia aceptada `7f95cec`. El commit `9bd9dd5` cerró la [auditoría experim
 
 En Windows, P05 y P10 completaron ocho ejecuciones con cuatro workers y cobertura. Las seis réplicas válidas, excluidos los calentamientos, dieron una mediana de **15,477 s** frente a **20,464 s** en P01. La reducción observada fue **24,37 %**. Cuatro workers fue el mejor ajuste observado en este equipo. La recomendación se apoya en estos bloques y su repetición con baja carga externa. P09 midió una condición diferente y sirve para delimitar la comparación.
 
-Jest aplica `maxWorkers: 4` en Windows desde su configuración principal. Las opciones explícitas conservan prioridad. `--showConfig --coverage` verificó cuatro workers con la configuración predeterminada, dos con `--maxWorkers=2` y uno con `--runInBand`. En Linux queda activo el cálculo predeterminado de Jest que usaba el workflow anterior. Se verificó la rama de configuración sin arrancar un runner Linux. La medición en Linux queda pendiente.
+Jest aplica `maxWorkers: 4` en Windows desde su configuración principal. Las opciones explícitas conservan prioridad. `--showConfig --coverage` verificó cuatro workers con la configuración predeterminada, dos con `--maxWorkers=2` y uno con `--runInBand`. En Linux queda activo el cálculo predeterminado de Jest que usaba el workflow anterior. Se verificó la rama de configuración sin arrancar un runner Linux. El [cierre de integración continua](10-integridad-e2e-e-integracion-continua.md) acredita la ejecución Linux con el paralelismo predeterminado.
 
 El script conserva P01, P02 y P08 como comparadores del paralelismo predeterminado histórico de Windows, calculado con los procesadores disponibles menos uno y un mínimo de uno. P05 y P10 fijan cuatro, P03 y P06 usan serie y P09 conserva su parámetro independiente. P10 es el perfil confirmatorio y pide registrar la condición externa. Se verificó la planificación mediante `-SoloPlan`. El recuento esperado del árbol actual es 128 casos. El script admite indicar otro recuento explícito y guardar un bloque posterior bajo `test-results/fase-4b/`.
 
@@ -49,7 +49,7 @@ Se evaluó trasladar suites deterministas a Node. El lanzador ya se ejecuta all�
 | Calidad integrada      | **Aprobada en Windows**, según la ejecución comunicada por el usuario y los informes nuevos de Jest, cobertura y Cypress. **137/137** casos, 119 funcionales y 18 de infraestructura.                                                        |
 | Integridad             | Las cuatro huellas de las sesiones originales coinciden. Lockfile SHA-256 `5030e58e9c53ba82d4dc98774145206d401d59f96ce8e62dc8d607349468ceb5`. Manifiesto, política de instalación, workflow, configuración Cypress y aplicación conservados. |
 
-La revisión automática interrumpió la corrida de Codex con cobertura al detectar contacto con un destino externo de Application Insights. La validación posterior se ejecutó en Windows por el usuario.
+La revisión automática interrumpió la corrida local automatizada con cobertura al detectar contacto con un destino externo de Application Insights. La validación posterior se ejecutó en Windows por el usuario.
 
 ## Comparación de rendimiento
 
@@ -69,7 +69,7 @@ El usuario ejecutó el bloque de estabilidad en PowerShell 7.7.1 y Node 24.11.0 
 | Réplica 2     |       19,946 s |    19,350 s |                  103 ms |              4897 ms |
 | Réplica 3     |       19,282 s |    18,630 s |                  110 ms |              4890 ms |
 
-La mediana externa aumentó un **28,32 %** frente a la mediana combinada de P05 y P10. El rango externo de las réplicas fue **0,664 s** y la mediana interna fue **19,140 s**. La suite ahora incluye ocho casos más y el bloque no registra las cargas concurrentes. Estas diferencias impiden atribuir el aumento global a un cambio específico. El caso vulnerable pasó de 1007–1043 ms en las réplicas históricas a **96–110 ms** en las nuevas. En la corrida aislada de Codex había durado 111 ms.
+La mediana externa aumentó un **28,32 %** frente a la mediana combinada de P05 y P10. El rango externo de las réplicas fue **0,664 s** y la mediana interna fue **19,140 s**. La suite ahora incluye ocho casos más y el bloque no registra las cargas concurrentes. Estas diferencias impiden atribuir el aumento global a un cambio específico. El caso vulnerable pasó de 1007–1043 ms en las réplicas históricas a **96–110 ms** en las nuevas. En la corrida aislada local había durado 111 ms.
 
 ## Evidencia de calidad integrada en Windows
 

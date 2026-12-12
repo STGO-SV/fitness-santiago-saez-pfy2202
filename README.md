@@ -1,66 +1,70 @@
 # VitaFit
 
-Proyecto de Desarrollo Frontend II (PFY2202), Experiencia 3, Semana 8, Forma B. VitaFit permite buscar entrenamientos en un catálogo REST y consultar fichas individuales mediante GraphQL. Los dos servicios se simulan con MSW.
+Aplicación web de **Santiago Andrés Sáez Villarroel** para Desarrollo Frontend II (PFY2202), Experiencia 3, Semana 8, Forma B, Duoc UC.
 
-## Requisitos e instalación
+VitaFit permite buscar entrenamientos, consultar ejercicios y repeticiones, y seguir un plan personal. El catálogo admite búsqueda por texto y filtros por categoría, dificultad y duración. Mi plan permite incorporar rutinas, marcarlas como completadas, revertir su estado y eliminarlas con confirmación. El progreso y las fechas se conservan al recargar en el mismo navegador.
 
-- Node.js 24 y npm.
-- Google Chrome para ejecutar Cypress.
-- React, React Router, Vite, Jest, React Testing Library, MSW, GraphQL, Cypress, ESLint y Prettier.
+- [Repositorio de código](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202)
+- [GitHub Pages previsto](https://stgo-sv.github.io/fitness-santiago-saez-pfy2202/). Primer despliegue pendiente de validación.
+- [Ejecución de calidad en Linux](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/48937880796)
+
+## Arquitectura y tecnologías
+
+| Capa          | Implementación                                                                                                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interfaz      | React 19.3.1, HTML, CSS responsivo y JavaScript. React Router 8.5.3 con navegación por hash y Vite 8.3.5 para desarrollo y producción.                                                 |
+| Catálogo      | `GET api/entrenamientos` entrega título, duración, categoría y demás metadatos para búsqueda y filtros.                                                                                |
+| Fichas        | `POST graphql` consulta un entrenamiento por ID. La ficha muestra ejercicios, repeticiones o duración y calorías estimadas.                                                            |
+| Simulación    | MSW 3.0.5 intercepta REST y GraphQL 16.14.0 bajo la base de la aplicación. En el navegador usa un service worker. Las pruebas Jest activan los mismos handlers en Node.                |
+| Plan personal | El contexto de React aplica cambios al modelo del plan. `localStorage` conserva una estructura versionada y protege los datos incompatibles hasta que el usuario decida reemplazarlos. |
+| Calidad       | Jest 30.5.2, React Testing Library 16.3.3, Cypress 16.4.0, ESLint 10.16.0 y Prettier 3.9.10.                                                                                           |
+
+## Instalación y ejecución
+
+Requiere Node.js 24, npm y Google Chrome para las pruebas E2E.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Vite indica la URL de desarrollo en la terminal. Para comprobar la compilación localmente, ejecuta `npm run build` y luego `npm run preview`. La previsualización se abre en `http://127.0.0.1:4173/fitness-santiago-saez-pfy2202/`.
+La terminal muestra la URL de desarrollo. Para comprobar la compilación de producción, ejecuta:
 
-El service worker versionado se genera con el CLI de MSW. Ejecuta `npm run msw:init` al actualizar MSW y revisa el cambio en `public/mockServiceWorker.js`.
+```sh
+npm run build
+npm run preview
+```
 
-## Scripts
+Abre `http://127.0.0.1:4173/fitness-santiago-saez-pfy2202/`. Cierra Preview antes de usar el lanzador E2E, que inicia su propio servidor.
 
-| Comando                    | Finalidad                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------- |
-| `npm run dev`              | Sirve la aplicación con Vite.                                                         |
-| `npm run build`            | Compila en `dist/` con la subruta de GitHub Pages.                                    |
-| `npm run preview`          | Sirve la compilación en el puerto 4173.                                               |
-| `npm run lint`             | Ejecuta ESLint con cero advertencias permitidas.                                      |
-| `npm run format:check`     | Comprueba el formato con Prettier.                                                    |
-| `npm run format`           | Aplica el formato de Prettier.                                                        |
-| `npm test`                 | Ejecuta las pruebas Jest y React Testing Library.                                     |
-| `npm run test:coverage`    | Genera informes de Jest y exige 90 % global de sentencias, funciones, líneas y ramas. |
-| `npm run test:e2e`         | Ejecuta Cypress contra una instancia de Vite Preview ya activa.                       |
-| `npm run test:e2e:dist`    | Sirve `dist/`, ejecuta Cypress en Chrome y cierra el servidor.                        |
-| `npm run test:e2e:preview` | Compila y luego ejecuta `test:e2e:dist`.                                              |
-| `npm run test:quality`     | Ejecuta lint, formato, Jest con cobertura, build y Cypress.                           |
-| `npm run msw:init`         | Genera el service worker en `public/`.                                                |
+| Comando                    | Comprobación                                                      |
+| -------------------------- | ----------------------------------------------------------------- |
+| `npm run lint`             | Reglas ESLint con cero advertencias permitidas.                   |
+| `npm run format:check`     | Formato Prettier.                                                 |
+| `npm test`                 | Suite Jest.                                                       |
+| `npm run test:coverage`    | Suite Jest y cobertura. Informes en `coverage/`.                  |
+| `npm run test:e2e:preview` | Compila y ejecuta la regresión Cypress con Chrome y MSW.          |
+| `npm run test:quality`     | Ejecuta lint, formato, Jest con cobertura, compilación y Cypress. |
 
-Los informes de Jest se generan en `coverage/` y el lanzador de Cypress conserva su resultado en `test-results/`. Si Cypress registra un fallo de prueba, guarda las capturas en `cypress/screenshots/`.
+Cypress acredita la regresión completa en `test-results/cypress-results.json`. Las capturas de fallos quedan en `cypress/screenshots/`.
 
-La regresión completa acredita todos los specs en `test-results/cypress-results.json`. Con `dist/` ya compilado, `npm run test:e2e:dist -- --spec cypress/e2e/plan.cy.js` ejecuta un diagnóstico de un solo spec, con informe separado en `test-results/cypress-diagnostico.json`.
+## Resultados de calidad
 
-Jest usa cuatro workers por defecto en Windows. Los argumentos explícitos de línea de comandos tienen prioridad y Linux conserva el cálculo predeterminado de Jest.
+| Validación                                         |               Windows | Linux · GitHub Actions |
+| -------------------------------------------------- | --------------------: | ---------------------: |
+| Jest                                               |  137/137 en 16 suites |   137/137 en 16 suites |
+| Cypress                                            |   9/9 en cuatro specs |    9/9 en cuatro specs |
+| Cobertura de sentencias, ramas, funciones y líneas | 100 % en cada métrica |  100 % en cada métrica |
+| ESLint, Prettier y compilación                     |             Aprobados |              Aprobados |
 
-## Estado de desarrollo
+Son **146 casos distintos**, 119 funcionales y 27 de infraestructura. Las dos regresiones completas suman **292 ejecuciones aprobadas**. El umbral interno es 90 % en cada métrica. Los SHA y las evidencias están en el [informe de integración continua](docs/10-integridad-e2e-e-integracion-continua.md).
 
-El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cada ficha muestra los ejercicios devueltos por GraphQL y permite añadir el entrenamiento a Mi plan. El enlace de regreso conserva el origen y los filtros del catálogo. Mi plan registra el cumplimiento, calcula el progreso y conserva las entradas en el almacenamiento local del navegador.
+## Evidencias y documentación
 
-[Auditoría y línea base](docs/01-auditoria-y-linea-base.md)
+- Vistas de [ficha en escritorio](docs/evidencias/fase-3b/V09-ficha-escritorio.jpg), [ficha en móvil](docs/evidencias/fase-3b/V10-ficha-movil.jpg) y [progreso del plan](docs/evidencias/fase-3c/V18-progreso-parcial.jpg).
+- [Auditoría inicial](docs/01-auditoria-y-linea-base.md), [seguridad](docs/02-auditoria-de-seguridad.md) y [contratos REST y GraphQL](docs/03-modelo-de-datos-y-contratos-api.md).
+- [Catálogo e interfaz](docs/04-identidad-visual-y-frontend.md), [fichas GraphQL](docs/05-fichas-de-entrenamiento-y-graphql.md) y [plan y persistencia](docs/06-plan-personal-y-persistencia.md).
+- [Rendimiento de pruebas](docs/07-auditoria-de-pruebas-y-rendimiento.md), [consolidación de pruebas](docs/08-consolidacion-y-optimizacion-de-pruebas.md) y [empaquetado](docs/09-optimizacion-del-empaquetado.md).
+- [Auditoría final y entregable](docs/11-auditoria-final-y-entrega.md).
 
-[Auditoría de dependencias](docs/02-auditoria-de-seguridad.md)
-
-[Modelo de datos y contratos API](docs/03-modelo-de-datos-y-contratos-api.md)
-
-[Identidad visual y frontend](docs/04-identidad-visual-y-frontend.md)
-
-[Fichas de entrenamiento e integración GraphQL](docs/05-fichas-de-entrenamiento-y-graphql.md)
-
-[Plan personal y persistencia](docs/06-plan-personal-y-persistencia.md)
-
-[Auditoría de pruebas y rendimiento](docs/07-auditoria-de-pruebas-y-rendimiento.md)
-
-[Consolidación y optimización de pruebas](docs/08-consolidacion-y-optimizacion-de-pruebas.md)
-
-[Optimización del empaquetado](docs/09-optimizacion-del-empaquetado.md)
-
-[Integridad E2E e integración continua](docs/10-integridad-e2e-e-integracion-continua.md)
+El plan se conserva en el almacenamiento de cada navegador. Los servicios son simulados y las calorías son estimaciones. Vite conserva su advertencia sobre el tamaño del paquete. La revisión con Narrador de Windows está pendiente.
