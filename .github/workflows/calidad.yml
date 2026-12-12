@@ -14,6 +14,9 @@ jobs:
   calidad:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:
@@ -22,20 +25,29 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Instalar dependencias
+      - name: Registrar entorno y capacidad del runner
         run: |
-          node --version
-          npm --version
-          npm ci
+          mkdir -p test-results
+          node --version | tee test-results/entorno-ci.log
+          npm --version | tee -a test-results/entorno-ci.log
+          node -e 'const os = require("node:os"); console.log(JSON.stringify({ platform: os.platform(), release: os.release(), arch: os.arch(), logicalCpus: os.cpus().length, availableParallelism: os.availableParallelism(), memoryBytes: os.totalmem(), freeMemoryBytes: os.freemem() }))' | tee -a test-results/entorno-ci.log
+          df -h . | tee -a test-results/entorno-ci.log
+      - name: Instalar dependencias
+        run: npm ci 2>&1 | tee test-results/instalacion-ci.log
         env:
           CYPRESS_INSTALL_BINARY: '0'
       - name: Verificar Cypress y Chrome
         run: |
-          npm exec -- cypress install
-          npm exec -- cypress verify
-          npm exec -- cypress version
-          google-chrome --version
-      - run: npm run test:quality
+          ./node_modules/.bin/cypress install 2>&1 | tee test-results/cypress-ci.log
+          ./node_modules/.bin/cypress verify 2>&1 | tee -a test-results/cypress-ci.log
+          ./node_modules/.bin/cypress version | tee -a test-results/entorno-ci.log
+          google-chrome --version | tee -a test-results/entorno-ci.log
+      - name: Ejecutar calidad integrada y comprobar informes
+        run: |
+          npm run test:quality 2>&1 | tee test-results/calidad-ci.log
+          test -s coverage/jest-results.json
+          test -s coverage/coverage-summary.json
+          test -s test-results/cypress-results.json
       - name: Guardar informes y capturas
         if: always()
         uses: actions/upload-artifact@v7
@@ -45,4 +57,5 @@ jobs:
             coverage/
             test-results/
             cypress/screenshots/
+            cypress/videos/
           if-no-files-found: ignore
