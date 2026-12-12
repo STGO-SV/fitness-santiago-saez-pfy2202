@@ -37,8 +37,20 @@ El HTML, la hoja de estilos global, el favicon, la ilustración de Inicio, el se
 ## Validación y límites
 
 - **Ejecutado en 4C.** ESLint, Prettier, compilación Vite en el árbol separado y `git diff --check`. La compilación seleccionada conserva los bytes de la línea base. Lockfile y evidencias históricas intactos.
-- **Regresión acreditada de la configuración seleccionada.** La implementación y las suites son las mismas que en 4B. La última calidad integrada en Windows registró **128/128 Jest en 16 suites**, **9/9 Cypress en cuatro specs** y **100 % de cobertura en las cuatro métricas**. Ese resultado pertenece a 4B.
-- **Pendiente en 4C.** La revisión automática interrumpió `npm.cmd run test:quality` al llegar a `test:coverage`, por contacto con un destino externo de Application Insights con contenido sin identificar. No se produjo un informe nuevo de Jest y Cypress no se alcanzó. Por la restricción vigente sobre la ejecución dinámica con Vite Preview, no se ejecutó la comparación en navegador. La disponibilidad efectiva del worker, las solicitudes observadas, los tiempos con caché fría y caliente y la navegación dinámica de C02/C03 quedan sin medir.
+- **Calidad integrada en Windows.** El usuario confirmó la ejecución satisfactoria sobre `9df29b4`. Los informes nuevos acreditan **128/128 Jest en 16 suites**, **9/9 Cypress en cuatro specs** y **100 % de cobertura** en sentencias, ramas, funciones y líneas. Cypress 16.4.0 con Chrome 158.0.8127.109 registró cero fallos, pendientes u omitidas.
+- **Límites.** La revisión automática interrumpió el intento de calidad de Codex en Jest con cobertura por contacto con un destino externo de Application Insights. La ejecución posterior del usuario verificó C01, incluidos el arranque del worker y la subruta de producción mediante Cypress. Quedan sin medir los tiempos de navegador con caché fría y caliente y la navegación dinámica de C02/C03.
+
+### Evidencia de la validación Windows
+
+Se conservaron los tres informes originales del árbol de validación y copias con SHA-256 coincidente en `test-results/fase-4c/20261212-051338-calidad/`. Cypress finalizó a las 02:13:38, hora de Chile continental. El lockfile coincide con el de 4B.
+
+| Suite de integración             |       4C | Rango de las tres réplicas de estabilidad de 4B | Caso individual más largo en 4C |
+| -------------------------------- | -------: | ----------------------------------------------: | ------------------------------: |
+| `detalle-entrenamiento.test.jsx` |  6,167 s |                                   5,235–6,400 s |                         0,686 s |
+| `plan-personal.test.jsx`         |  8,520 s |                                   7,570–8,576 s |                         0,955 s |
+| `interfaz.test.jsx`              | 15,499 s |                                 14,693–15,540 s |                         2,085 s |
+
+Las tres suites aprobaron. Jest destaca suites que superan su umbral de visualización de 5 s. Los tiempos citados abarcan suites completas, y sus casos individuales quedaron bajo el límite de 5 s. Las tres duraciones están dentro de los rangos de estabilidad previos. Con el código y la configuración de compilación intactos, esta corrida no aporta evidencia de una regresión atribuible al empaquetado.
 
 ### Revalidación en PowerShell 7
 
