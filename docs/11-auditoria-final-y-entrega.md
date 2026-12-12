@@ -2,7 +2,7 @@
 
 PFY2202 · Experiencia 3 · Semana 8 · Forma B · VitaFit
 
-Autor: Santiago Andrés Sáez Villarroel. Punto de partida de Fase 6: `9b02d46`. Código validado y publicado en `main`: `7a25e3c70dcbd3c38304a302ae99449a41c5a187`. [Repositorio](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202)
+Autor: Santiago Andrés Sáez Villarroel. Punto de partida de Fase 6: `9b02d46`. Referencia técnica de Fase 5B: `7a25e3c70dcbd3c38304a302ae99449a41c5a187`. [Repositorio](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202)
 
 ## Correspondencia académica
 
@@ -67,8 +67,30 @@ Excluir `.git/`, `node_modules/`, cachés, temporales, credenciales, configuraci
 
 La revisión de Fase 6 aprobó ESLint, Prettier y `git diff --check`. Se comprobaron 80 enlaces locales, 12 archivos JPEG y las huellas de los informes seleccionados. El código, las dependencias, las pruebas y el workflow coinciden con `9b02d46`.
 
-## Operaciones pendientes de Fase 7
+## Fase 7A · GitHub Pages publicado
 
-GitHub Pages está preparado en `9b02d46`. El workflow reutiliza el mismo `dist/` probado por Cypress, restringe el despliegue a `main`, descarta ejecuciones obsoletas y conserva C01, MSW y la subruta. La revisión local comparó los archivos con C01 byte a byte y ejercitó tres casos negativos. La verificación remota del workflow y la [URL prevista](https://stgo-sv.github.io/fitness-santiago-saez-pfy2202/) queda pendiente de autorización y ejecución.
+El push autorizado de `main` publicó `073be7892bb19d19c1759888d1ac3415930fdca6`. Coinciden el SHA remoto, el checkout de calidad y el despliegue `8499031827` de `github-pages`. La ejecución `49002772984` terminó con **success** el 12 de diciembre de 2026 a las 14:18:42 de Chile continental. El trabajo `calidad` concluyó a las 14:18:26 y `desplegar` empezó a las 14:18:30. [Ejecución de calidad y despliegue](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/49002772984)
 
-Tras la publicación, verificar el SHA, la calidad integrada, el despliegue y los recorridos de la URL pública. Registrar la revisión con Narrador cuando el usuario la confirme. Luego generar el ZIP, validar una extracción independiente y entregar la URL del repositorio al docente.
+| Comprobación       | Resultado                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calidad integrada  | `npm ci`, ESLint, Prettier, Vite, Jest y Cypress aprobaron en Ubuntu 24.04.                                                                                                                                                                                                                                                                                                   |
+| Jest               | **137/137** en 16 suites, 8,733 s.                                                                                                                                                                                                                                                                                                                                            |
+| Cobertura          | **100 %** en sentencias (357/357), ramas (271/271), funciones (133/133) y líneas (339/339).                                                                                                                                                                                                                                                                                   |
+| Cypress            | **9/9** en cuatro specs, 13,626 s, con cero fallos, pendientes u omitidas. El lanzador acreditó un informe nuevo.                                                                                                                                                                                                                                                             |
+| Artefacto de Pages | El job de calidad empaquetó el mismo `dist/` probado por Cypress, sin una segunda compilación. Los seis archivos dentro del artefacto coinciden byte a byte con las respectivas respuestas públicas.                                                                                                                                                                          |
+| HTTP público       | El documento principal, los bundles JavaScript y CSS, el favicon, la ilustración y `mockServiceWorker.js` devolvieron HTTP 200, con sus tipos de contenido y la subruta correcta.                                                                                                                                                                                             |
+| Navegador real     | Inicio cargó, el catálogo REST mostró 12 entrenamientos y la ficha GraphQL de Fuerza funcional abrió por navegación y URL hash directa. Se añadió al plan, se verificó su persistencia tras recargar y se retiró el dato de prueba. La consola no registró errores en esos recorridos. En Chrome se verificó el worker activo y su scope exacto bajo la subruta del proyecto. |
+
+El runner registró Node 24.22.3, npm 11.19.1, Cypress 16.4.0, Chrome 158.0.8127.88 y cuatro CPU lógicas disponibles. GitHub emitió avisos sobre acciones con runtime Node 20 ejecutadas en Node 24. Ambos trabajos terminaron satisfactoriamente.
+
+Los ZIP originales, metadatos, respuestas HTTP y comprobaciones del navegador se conservan separados de Fase 5B en `test-results/fase-7a/run-49002772984/`. Ambos ZIP coinciden con los digests publicados por GitHub.
+
+| Evidencia                                       | SHA-256                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| `calidad-vitafit.zip` · artefacto `16628423347` | `c75a3da72853f27a0d906917a4534a5e151983af9e02a4b44d8e29203682c651` |
+| ZIP de Pages · artefacto `16629120686`          | `2d82479f17187c4da28c30f6269947142c2025b8b661d989ce1c69a18b7134fd` |
+| `coverage/jest-results.json`                    | `2ce9fd1da18c96b7cf89c59fa67a35146830c4bc8140526ce02c0f4cb9f6e9e7` |
+| `coverage/coverage-summary.json`                | `64cb1a70deb7de3f0e8e1701878b5c381bfbbb4554347c4c2012d349a1e8daf5` |
+| `test-results/cypress-results.json`             | `e87610573941e43dd1c8d6eb5542e8eacb7610b7a02760c4c4aeb3abfe3cbb13` |
+
+[VitaFit publicado](https://stgo-sv.github.io/fitness-santiago-saez-pfy2202/) queda disponible para la revisión manual de entrega. Pendientes: confirmación del usuario sobre Narrador, generación y validación independiente del ZIP académico y entrega de la URL del repositorio al docente.

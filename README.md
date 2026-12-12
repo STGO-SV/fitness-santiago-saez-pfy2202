@@ -5,8 +5,8 @@ Aplicación web de **Santiago Andrés Sáez Villarroel** para Desarrollo Fronten
 VitaFit permite buscar entrenamientos, consultar ejercicios y repeticiones, y seguir un plan personal. El catálogo admite búsqueda por texto y filtros por categoría, dificultad y duración. Mi plan permite incorporar rutinas, marcarlas como completadas, revertir su estado y eliminarlas con confirmación. El progreso y las fechas se conservan al recargar en el mismo navegador.
 
 - [Repositorio de código](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202)
-- [GitHub Pages previsto](https://stgo-sv.github.io/fitness-santiago-saez-pfy2202/). Primer despliegue pendiente de validación.
-- [Ejecución de calidad en Linux](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/48937880796)
+- [VitaFit publicado en GitHub Pages](https://stgo-sv.github.io/fitness-santiago-saez-pfy2202/)
+- [Ejecución de calidad y despliegue en GitHub Actions](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/49002772984)
 
 ## Arquitectura y tecnologías
 
@@ -58,6 +58,8 @@ Cypress acredita la regresión completa en `test-results/cypress-results.json`. 
 | ESLint, Prettier y compilación                     |             Aprobados |              Aprobados |
 
 Son **146 casos distintos**, 119 funcionales y 27 de infraestructura. Las dos regresiones completas suman **292 ejecuciones aprobadas**. El umbral interno es 90 % en cada métrica. Los SHA y las evidencias están en el [informe de integración continua](docs/10-integridad-e2e-e-integracion-continua.md).
+
+La ejecución de publicación validó y desplegó `073be7892bb19d19c1759888d1ac3415930fdca6` con **137/137 Jest**, **9/9 Cypress** y **100 % de cobertura**. El sitio público respondió HTTP 200 para el HTML y sus recursos. En navegador se comprobaron el catálogo, la ficha, el scope de MSW y la persistencia del plan. Los detalles están en la [auditoría final](docs/11-auditoria-final-y-entrega.md).
 
 ## Evidencias y documentación
 
