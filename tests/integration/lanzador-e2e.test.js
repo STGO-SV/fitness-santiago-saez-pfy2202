@@ -1,34 +1,53 @@
 /** @jest-environment node */
+import { jest } from '@jest/globals'
 import { spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
+import { specsEsperados } from '../../scripts/alcance-e2e.js'
 import {
   ejecutarConInforme,
   esperarProceso,
 } from '../../scripts/informe-e2e.js'
 
-const aprobado = {
-  totalTests: 2,
-  totalPassed: 2,
-  totalFailed: 0,
-  totalPending: 0,
-  totalSkipped: 0,
-  runs: [{ tests: [{ state: 'passed' }, { state: 'passed' }] }],
+const specs = [...specsEsperados()]
+function corrida([relative, casos]) {
+  return {
+    spec: { relative },
+    stats: { tests: casos, passes: casos, failures: 0, pending: 0, skipped: 0 },
+    tests: Array.from({ length: casos }, (_, indice) => ({
+      title: ['Suite', `Caso ${indice + 1}`],
+      state: 'passed',
+    })),
+  }
 }
+function exitoso(runs) {
+  const total = runs.reduce((suma, run) => suma + run.tests.length, 0)
+  return {
+    totalTests: total,
+    totalPassed: total,
+    totalFailed: 0,
+    totalPending: 0,
+    totalSkipped: 0,
+    runs,
+  }
+}
+const aprobado = exitoso(specs.map(corrida))
 const previo = JSON.stringify({ ...aprobado, origen: 'ejecución anterior' })
 let directorio
 let destino
 const limiteHijo = 3500
 
 beforeEach(async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
   directorio = await mkdtemp(join(tmpdir(), 'vitafit-lanzador-'))
   destino = join(directorio, 'cypress-results.json')
 })
 
 afterEach(async () => {
+  jest.restoreAllMocks()
   await rm(directorio, { recursive: true, force: true })
 })
 
@@ -36,12 +55,13 @@ function ejecutar(
   codigo,
   opciones = [],
   signal = AbortSignal.timeout(limiteHijo),
+  spec,
 ) {
   return ejecutarConInforme(
     process.execPath,
     [...opciones, '--input-type=module', '-e', codigo],
     directorio,
-    { signal },
+    { signal, spec },
   )
 }
 
@@ -84,6 +104,9 @@ test('el lanzador conserva el código de fallo si Preview fuerza un cierre tempr
 
 test('publica el informe nuevo del evento after:run y reemplaza el informe anterior', async () => {
   await writeFile(destino, previo)
+  const ventanas = structuredClone(aprobado)
+  for (const run of ventanas.runs)
+    run.spec.relative = run.spec.relative.replaceAll('/', '\\')
   const informe = await ejecutar(
     `
 import config from './cypress.config.js'
@@ -91,12 +114,12 @@ let registrar
 config.e2e.setupNodeEvents((evento, callback) => {
   if (evento === 'after:run') registrar = callback
 })
-await registrar(${JSON.stringify(aprobado)})
+await registrar(${JSON.stringify(ventanas)})
 `,
     precargar('cypress', 'export const defineConfig = (config) => config'),
   )
-  expect(informe).toEqual(aprobado)
-  expect(JSON.parse(await readFile(destino, 'utf8'))).toEqual(aprobado)
+  expect(informe).toEqual(ventanas)
+  expect(JSON.parse(await readFile(destino, 'utf8'))).toEqual(ventanas)
   expect(await readdir(directorio)).toEqual(['cypress-results.json'])
 })
 
@@ -119,7 +142,11 @@ test('rechaza un código distinto de cero aunque el hijo haya escrito un informe
   await expect(
     ejecutar(generar(JSON.stringify(aprobado)) + 'process.exitCode = 7'),
   ).rejects.toThrow('código 7')
-  expect(await readdir(directorio)).toEqual([])
+  const archivos = await readdir(directorio)
+  expect(archivos).toEqual([expect.stringMatching(/-regresion-fallida\.json$/)])
+  expect(
+    JSON.parse(await readFile(join(directorio, archivos[0]), 'utf8')),
+  ).toEqual(aprobado)
 })
 
 test('rechaza la imposibilidad de iniciar el ejecutable', async () => {
@@ -196,6 +223,7 @@ test.each([
     'conteos incoherentes',
     JSON.stringify({
       ...aprobado,
+      totalTests: 2,
       totalPassed: 1,
       totalSkipped: 1,
     }),
@@ -205,6 +233,7 @@ test.each([
     'pruebas fallidas',
     JSON.stringify({
       ...aprobado,
+      totalTests: 2,
       totalPassed: 1,
       totalFailed: 1,
       runs: [{ tests: [{ state: 'passed' }, { state: 'failed' }] }],
@@ -215,6 +244,96 @@ test.each([
   'rechaza un informe con %s aunque el hijo termine con cero',
   async (_, informe, mensaje) => {
     await expect(ejecutar(generar(informe))).rejects.toThrow(mensaje)
-    expect(await readdir(directorio)).toEqual([])
+    expect(await readdir(directorio)).toEqual([
+      expect.stringMatching(/-regresion-fallida\.json$/),
+    ])
   },
 )
+
+test.each([
+  ['spec ausente', (runs) => runs.slice(1), 'Specs esperados sin ejecutar'],
+  [
+    'spec duplicado',
+    (runs) => [...runs, runs[0]],
+    'Spec duplicado o inesperado',
+  ],
+  [
+    'spec inesperado',
+    (runs) => {
+      runs[0].spec.relative = 'cypress/e2e/extra.cy.js'
+      return runs
+    },
+    'Spec duplicado o inesperado',
+  ],
+  [
+    'recuento incompleto',
+    (runs) => {
+      const indice = runs.findIndex((run) => run.tests.length > 1)
+      runs[indice] = corrida([
+        runs[indice].spec.relative,
+        runs[indice].tests.length - 1,
+      ])
+      return runs
+    },
+    'Recuento del spec',
+  ],
+  [
+    'estadísticas inconsistentes',
+    (runs) => {
+      runs[0].stats.passes = 0
+      return runs
+    },
+    'Estadísticas incoherentes',
+  ],
+  [
+    'caso duplicado',
+    (runs) => {
+      const run = runs.find((run) => run.tests.length > 1)
+      run.tests[1].title = run.tests[0].title
+      return runs
+    },
+    'Casos sin título válido o duplicados',
+  ],
+])(
+  'rechaza una regresión con %s aunque los totales globales cuadren',
+  async (_, cambiar, mensaje) => {
+    await writeFile(destino, previo)
+    const informe = exitoso(cambiar(specs.map(corrida)))
+    await expect(ejecutar(generar(JSON.stringify(informe)))).rejects.toThrow(
+      mensaje,
+    )
+    expect(await readFile(destino, 'utf8')).toBe(previo)
+  },
+)
+
+test.each([
+  ['skipped', 'totalSkipped'],
+  ['pending', 'totalPending'],
+])(
+  'rechaza un informe con un caso %s aunque otros hayan aprobado',
+  async (estado, total) => {
+    const informe = structuredClone(aprobado)
+    informe.runs[0].tests[0].state = estado
+    informe.totalPassed--
+    informe[total]++
+    await expect(ejecutar(generar(JSON.stringify(informe)))).rejects.toThrow(
+      'pruebas pendientes u omitidas',
+    )
+  },
+)
+
+test('un diagnóstico parcial explícito se guarda separado y no acredita una regresión', async () => {
+  await writeFile(destino, previo)
+  const reporte = exitoso([corrida(specs[0])])
+  const codigo = generar(JSON.stringify(reporte))
+  await expect(ejecutar(codigo, [], undefined, specs[0][0])).resolves.toEqual(
+    reporte,
+  )
+  expect(
+    JSON.parse(
+      await readFile(join(directorio, 'cypress-diagnostico.json'), 'utf8'),
+    ),
+  ).toEqual(reporte)
+  await expect(ejecutar(codigo)).rejects.toThrow('Specs esperados sin ejecutar')
+  expect(await readFile(destino, 'utf8')).toBe(previo)
+})
