@@ -37,7 +37,7 @@ La salida registra la URL de Preview, el alcance de Cypress y el cierre del serv
 | Regresión completa en Windows                      | **137/137 Jest en 16 suites** (110 funcionales y 27 de infraestructura) y **9/9 Cypress en cuatro specs**, sin fallos, pendientes u omitidos.                                                                                                                                                             |
 | Calidad integrada Windows y cobertura              | **Aprobada en la ejecución del usuario en PowerShell 7.** Los informes nuevos acreditan 100 % en sentencias, ramas, funciones y líneas.                                                                                                                                                                   |
 | Workflow                                           | Revisión local dirigida de la estructura de Actions, eventos, permisos, entradas de acciones y contextos. La única condición es `always()` a nivel de paso. Bash explícito aporta `pipefail` en el runner. `actionlint` no estaba disponible y Git Bash local no pudo iniciarse por permisos del entorno. |
-| Linux                                              | Pendiente en GitHub Actions. WSL devolvió acceso denegado y el motor Docker Linux local no estaba disponible. Se conserva el paralelismo predeterminado de Jest.                                                                                                                                          |
+| Linux                                              | **Calidad integrada aprobada en GitHub Actions**, con 146/146 pruebas y 100 % de cobertura en las cuatro métricas.                                                                                                                                                                                        |
 
 El intento automatizado anterior quedó interrumpido durante las pruebas por un contacto con un destino externo de Application Insights. Su origen quedó sin identificar. La ejecución posterior del usuario comprobó la calidad integrada en Windows sobre `4b082b2`, con Cypress 16.4.0, Chrome 158.0.8127.109 y el lockfile intacto. Se verificaron los tres informes y se conservaron copias íntegras en `test-results/fase-5/20261212-053441-calidad/`.
 
@@ -49,7 +49,37 @@ El intento automatizado anterior quedó interrumpido durante las pruebas por un 
 
 El caso de publicación del informe bajó de **101 a 98 ms**. La suite del lanzador pasó de 2,936 a 3,795 s al incorporar nueve casos. La comparación describe estas dos corridas y no permite atribuir los cambios de duración a una causa específica.
 
-## Comprobaciones de cierre
+## Validación Linux en GitHub Actions
+
+El push de `main` publicó `7a25e3c70dcbd3c38304a302ae99449a41c5a187`. El SHA coincidió con `origin/main`, los metadatos y el checkout del runner. **Calidad de VitaFit** (workflow `445826051`, ejecución `48937880796`, job `150515505548`) concluyó en **success** el 12 de diciembre de 2026 a las 02:46:25 de Chile continental. Transcurrieron 1 min 18 s desde el inicio de la ejecución. [Ejecución de GitHub Actions](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/48937880796)
+
+| Etapa             | Resultado Linux                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Instalación       | `npm ci` aprobó e instaló 643 paquetes.                                                                                                                 |
+| Cypress y Chrome  | Binario Cypress 16.4.0 verificado. Chrome 158.0.8127.88.                                                                                                |
+| ESLint y Prettier | Aprobados.                                                                                                                                              |
+| Jest              | **137/137 en 16 suites**, 110 funcionales y 27 de infraestructura. **5,67 s** según Jest.                                                               |
+| Cobertura         | **100 %** en sentencias (357/357), ramas (271/271), funciones (133/133) y líneas (339/339). Coincide con Windows y supera los cuatro umbrales del 90 %. |
+| Compilación       | Vite aprobó en **206 ms**. Se mantuvo la advertencia de tamaño aceptada.                                                                                |
+| Cypress           | **9/9 en cuatro specs**, sin fallos, omitidos ni pendientes. Coincide con la matriz 1/2/2/4. **11,883 s** de duración de las pruebas según el informe.  |
+| Informes          | El lanzador acreditó el JSON nuevo de Cypress. El workflow comprobó los tres informes y publicó el artefacto.                                           |
+
+Runner GitHub-hosted `ubuntu-24.04`, Ubuntu 24.04.5 LTS, imagen `20261129.29.1`, x64. Node **24.22.3**, npm **11.19.1**, cuatro CPU lógicas disponibles, **15,33 GiB** de RAM total y **88 GiB** de disco libre al inicio. Se conserva el paralelismo predeterminado de Jest en Linux.
+
+El artefacto `calidad-vitafit` (`16601163146`), el ZIP de registros y los metadatos se conservan en `test-results/fase-5/linux-48937880796/`. El SHA-256 del ZIP descargado coincide con el digest publicado al finalizar la carga. Los informes Windows permanecen en `test-results/fase-5/20261212-053441-calidad/`.
+
+| Evidencia Linux                     | SHA-256                                                            |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `calidad-vitafit.zip`               | `81098aba1967648849562db769973302f5704243c1a89e1d9f4c2fed93be97d1` |
+| `logs_132299968793.zip`             | `0cf36d1acc03bdcc6ade26ece95a84c605964353c73e8bcd59d5bcde72128da1` |
+| `coverage/jest-results.json`        | `827e16a7dbe2344f1dc5d07453a563792342fee3e0fbce1f980832578d7ea450` |
+| `coverage/coverage-summary.json`    | `64cb1a70deb7de3f0e8e1701878b5c381bfbbb4554347c4c2012d349a1e8daf5` |
+| `coverage/coverage-final.json`      | `8744035713b2a6fd3ddaeed2448d24d3a00931cfe02d1e13e498c012bd3bfd95` |
+| `test-results/cypress-results.json` | `16927edf67343f6327e85add57314d41a42dce9d140c3e31a0840390cdb94b96` |
+
+El push no registró un workflow de despliegue asociado. La URL prevista de GitHub Pages respondió HTTP 404 durante la publicación. La validación manual del sitio queda para el cierre académico.
+
+## Revalidación
 
 En PowerShell 7, ejecutar desde la raíz del proyecto. El árbol independiente contiene el código validable de Fase 5 y mantiene separados los informes históricos.
 
@@ -65,15 +95,4 @@ try {
 
 Para un diagnóstico local de un solo spec cuando `dist/` ya existe, ejecutar `npm.cmd run test:e2e:dist -- --spec cypress/e2e/plan.cy.js`. El diagnóstico no cuenta como regresión completa.
 
-El commit de infraestructura y workflow preparado para el runner es `4b082b2`. Tras contar con autorización de publicación, subir el HEAD de cierre de `main` y verificar la ejecución de **Calidad de VitaFit** para ese SHA. El push activa el workflow. Si hace falta un despacho manual y el mismo SHA sigue en `main` remoto, ejecutar `gh workflow run calidad.yml --repo STGO-SV/fitness-santiago-saez-pfy2202 --ref main`.
-
-```powershell
-$repo = 'STGO-SV/fitness-santiago-saez-pfy2202'
-$sha = git rev-parse HEAD
-$runId = gh run list --repo $repo --workflow calidad.yml --commit $sha --limit 1 --json databaseId --jq '.[0].databaseId'
-if (!$runId) { throw 'Aún no aparece una ejecución para el SHA indicado.' }
-gh run watch $runId --repo $repo --exit-status
-gh run download $runId --repo $repo --name calidad-vitafit --dir "test-results/fase-5/linux-$runId"
-```
-
-Para acreditar Linux, comparar el SHA, la conclusión del job, las versiones efectivas y los informes de esa corrida. Exigir las 16 suites Jest, los cuatro specs sin fallos, pendientes ni omitidos, y los cuatro umbrales de cobertura. Si se mide el paralelismo después, comparar por separado el predeterminado y dos workers sobre el mismo commit, cobertura y alcance.
+El [detalle de la ejecución en GitHub Actions](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/48937880796) permite consultar los registros y descargar el artefacto de esa corrida. En futuras corridas, comprobar el SHA, la conclusión del job y sus informes.
