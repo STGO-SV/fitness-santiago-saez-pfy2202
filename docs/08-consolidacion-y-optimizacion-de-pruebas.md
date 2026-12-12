@@ -43,13 +43,13 @@ Se evaluó trasladar suites deterministas a Node. El lanzador ya se ejecuta all�
 | ESLint y Prettier      | Aprobados localmente.                                                                                                                                                                                                                        |
 | Compilación Vite 8.3.5 | Aprobada. Se mantiene la advertencia de tamaño. JavaScript 756,35 kB / 264,26 kB gzip y CSS 14,14 kB / 3,53 kB gzip.                                                                                                                         |
 | Jest acotado           | **28/28 en dos suites**, incluidos 18 casos de infraestructura y 10 de persistencia.                                                                                                                                                         |
-| Jest completo          | **128 casos previstos en 16 suites**, 110 funcionales y 18 de infraestructura. La corrida completa con cobertura quedó interrumpida.                                                                                                         |
+| Jest completo          | **128/128 en 16 suites**, 110 funcionales y 18 de infraestructura, en las cuatro corridas Windows del usuario.                                                                                                                               |
 | Cypress completo       | 9 casos en cuatro specs conservados. El **9/9** corresponde a la línea base de 4A. La ejecución de 4B queda pendiente.                                                                                                                       |
-| Cobertura global       | Línea base de 4A **99,15 % sentencias, 95,57 % ramas, 100 % funciones y 100 % líneas**. Los casos de 4B apuntan a los 12 brazos registrados. Los porcentajes nuevos siguen pendientes de medición. Los cuatro umbrales permanecen en 90 %.   |
+| Cobertura global       | **100 % en las cuatro métricas** en las cuatro corridas. Se ejecutaron las 271 ramas, incluidas las 12 pendientes de 4A. Los cuatro umbrales permanecen en 90 %.                                                                             |
 | Calidad integrada      | Pendiente. La aprobación requiere una corrida nueva, incluidos los resultados Cypress generados por esa misma ejecución.                                                                                                                     |
 | Integridad             | Las cuatro huellas de las sesiones originales coinciden. Lockfile SHA-256 `5030e58e9c53ba82d4dc98774145206d401d59f96ce8e62dc8d607349468ceb5`. Manifiesto, política de instalación, workflow, configuración Cypress y aplicación conservados. |
 
-La revisión automática interrumpió la corrida completa con cobertura al detectar un contacto con `dc.services.visualstudio.com`, destino externo de Application Insights. No se identificó qué componente del entorno originó el contacto. La calidad integrada y el bloque de estabilidad reutilizan esa corrida completa. Cypress requiere, además, Vite Preview, bloqueado en la revisión anterior. Se reservaron esas ejecuciones para la comprobación en Windows por el usuario.
+La revisión automática interrumpió la corrida de Codex con cobertura al detectar un contacto con un destino externo de Application Insights. El usuario completó después el bloque de estabilidad en Windows. Sigue pendiente acreditar la ejecución integrada con un informe Cypress nuevo.
 
 ## Comparación de rendimiento
 
@@ -58,17 +58,20 @@ La revisión automática interrumpió la corrida completa con cobertura al detec
 | P05               | 120 casos, cobertura, cuatro workers            |        15,923 s |           15,588–16,066 s |
 | P10               | 120 casos, cobertura, cuatro workers            |        15,137 s |           15,003–15,366 s |
 | P05 + P10         | Seis réplicas, excluidos los dos calentamientos |        15,477 s |           15,003–16,066 s |
-| Estabilidad de 4B | 128 casos previstos, cobertura, cuatro workers  |       Pendiente |                 Pendiente |
+| Estabilidad de 4B | 128 casos, cobertura, cuatro workers            |        19,860 s |           19,282–19,946 s |
 
-En las réplicas de P05 y P10, el caso de publicación del informe duró entre 1007 y 1043 ms. En el calentamiento fallido de P01 llegó a 5018 ms para un límite de 5000 ms. En la corrida local de dos suites sin cobertura duró **111 ms** y quedó a **4889 ms** del límite. El caso nuevo de cancelación de un hijo duró 540 ms. Se conservaron estos resultados en `test-results/fase-4b/jest-aislado.json`. El alcance y la instrumentación de esa corrida difieren de P05 y P10. El bloque posterior deberá registrar el calentamiento, todas las réplicas, los fallos, la dispersión, el recuento y el margen individual frente a 5000 ms. La comparación global deberá considerar los ocho casos agregados y las condiciones de carga.
+El usuario ejecutó el bloque de estabilidad en PowerShell 7.7.1 y Node 24.11.0 sobre `a8df272`, con el lockfile intacto y sin muestreo dinámico. Los informes de `test-results/fase-4b/20261212-044141-ec8a74a2/` acreditan cuatro salidas con código 0, sin fallos ni casos pendientes.
 
-## Comprobación pendiente en PowerShell 7
+| Ejecución     | Tiempo externo | Tiempo Jest | Publicación del informe | Margen hasta 5000 ms |
+| ------------- | -------------: | ----------: | ----------------------: | -------------------: |
+| Calentamiento |       25,039 s |    22,980 s |                   84 ms |              4916 ms |
+| Réplica 1     |       19,860 s |    19,140 s |                   96 ms |              4904 ms |
+| Réplica 2     |       19,946 s |    19,350 s |                  103 ms |              4897 ms |
+| Réplica 3     |       19,282 s |    18,630 s |                  110 ms |              4890 ms |
 
-Desde la raíz del repositorio y con los cambios comprometidos, ejecutar el bloque de estabilidad con las demás cargas intensivas detenidas. El script registra un calentamiento y tres réplicas válidas esperadas. Si alguna falla, conserva su informe y devuelve un código distinto de cero.
+La mediana externa aumentó un **28,32 %** frente a la mediana combinada de P05 y P10. El rango externo de las réplicas fue **0,664 s** y la mediana interna fue **19,140 s**. La suite ahora incluye ocho casos más y el bloque no registra las cargas concurrentes. Estas diferencias impiden atribuir el aumento global a un cambio específico. El caso vulnerable pasó de 1007–1043 ms en las réplicas históricas a **96–110 ms** en las nuevas. En la corrida aislada de Codex había durado 111 ms.
 
-```powershell
-./scripts/diagnosticar-jest.ps1 -Experimentos P05 -Fase 4b -CasosEsperados 128
-```
+## Comprobación integrada pendiente en PowerShell 7
 
 La calidad integrada escribe directamente en `coverage/` y `test-results/`. Usar un árbol temporal independiente conserva los directorios históricos en el proyecto original. Ejecutar la calidad después del bloque de estabilidad para evitar cargas concurrentes.
 
