@@ -37,6 +37,8 @@ El service worker versionado se genera con el CLI de MSW. Ejecuta `npm run msw:i
 
 Los informes de Jest se generan en `coverage/` y el lanzador de Cypress conserva su resultado en `test-results/`. Si Cypress registra un fallo de prueba, guarda las capturas en `cypress/screenshots/`.
 
+La regresión completa acredita todos los specs en `test-results/cypress-results.json`. Con `dist/` ya compilado, `npm run test:e2e:dist -- --spec cypress/e2e/plan.cy.js` ejecuta un diagnóstico de un solo spec, con informe separado en `test-results/cypress-diagnostico.json`.
+
 Jest usa cuatro workers por defecto en Windows. Los argumentos explícitos de línea de comandos tienen prioridad y Linux conserva el cálculo predeterminado de Jest.
 
 ## Estado de desarrollo
@@ -60,3 +62,5 @@ El catálogo permite combinar búsqueda, categoría, dificultad y duración. Cad
 [Consolidación y optimización de pruebas](docs/08-consolidacion-y-optimizacion-de-pruebas.md)
 
 [Optimización del empaquetado](docs/09-optimizacion-del-empaquetado.md)
+
+[Integridad E2E e integración continua](docs/10-integridad-e2e-e-integracion-continua.md)
