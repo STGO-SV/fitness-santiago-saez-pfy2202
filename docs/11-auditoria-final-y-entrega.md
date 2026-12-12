@@ -30,7 +30,7 @@ Las instrucciones de Forma B solicitan la URL del repositorio. La validación cr
 | Windows    | 137/137 en 16 suites | 9/9 en cuatro specs | 100 % en cada métrica | `4b082b2`, evidencia local `test-results/fase-5/20261212-053441-calidad/`                                                                           |
 | Linux      | 137/137 en 16 suites | 9/9 en cuatro specs | 100 % en cada métrica | `7a25e3c`, artefacto `16601163146` de la [ejecución 48937880796](https://github.com/STGO-SV/fitness-santiago-saez-pfy2202/actions/runs/48937880796) |
 
-Se acreditan **146 casos distintos**: 110 funcionales de Jest, 9 funcionales de Cypress y 27 de infraestructura de Jest. Las dos regresiones suman **292/292 ejecuciones de casos aprobadas**. ESLint, Prettier y Vite aprobaron en ambas. Linux conserva el ZIP y los registros en `test-results/fase-5/linux-48937880796/`; las huellas y los resultados de cada etapa se registran en el [informe de integración continua](10-integridad-e2e-e-integracion-continua.md).
+Se acreditan **146 casos distintos**: 110 funcionales de Jest, 9 funcionales de Cypress y 27 de infraestructura de Jest. Las dos regresiones de Fase 5 suman **292/292 ejecuciones de casos aprobadas**. ESLint, Prettier y Vite aprobaron en ambas. Linux conserva el ZIP y los registros en `test-results/fase-5/linux-48937880796/`; las huellas y los resultados de cada etapa se registran en el [informe de integración continua](10-integridad-e2e-e-integracion-continua.md).
 
 | Evidencia seleccionada                                                                                                                                                                                                                 | Qué acredita                                                                                                                          |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -93,4 +93,21 @@ Los ZIP originales, metadatos, respuestas HTTP y comprobaciones del navegador se
 | `coverage/coverage-summary.json`                | `64cb1a70deb7de3f0e8e1701878b5c381bfbbb4554347c4c2012d349a1e8daf5` |
 | `test-results/cypress-results.json`             | `e87610573941e43dd1c8d6eb5542e8eacb7610b7a02760c4c4aeb3abfe3cbb13` |
 
-[VitaFit publicado](https://stgo-sv.github.io/fitness-santiago-saez-pfy2202/) queda disponible para la revisión manual de entrega. Pendientes: confirmación del usuario sobre Narrador, generación y validación independiente del ZIP académico y entrega de la URL del repositorio al docente.
+[VitaFit publicado](https://stgo-sv.github.io/fitness-santiago-saez-pfy2202/) se revisó manualmente en Fase 7B.
+
+## Fase 7B · Revisión manual del sitio publicado
+
+El usuario revisó VitaFit después de la publicación de `073be78`. Autorizó continuar con la entrega tras observar estos incidentes de consola. En la revisión no se observaron defectos funcionales asociados.
+
+| Observación                                                                                                          | Comprobación y estado                                                                                                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Uncaught (in promise) TypeError: Failed to fetch`                                                                   | La traza pasó por `passthrough (mockServiceWorker.js:439:12)` y `getResponse (mockServiceWorker.js:475:14)`. El usuario intentó reproducir el error sin éxito. La petición y la causa quedaron sin identificar. Observación no bloqueante. |
+| `[FeatureLifecycle:sentence-player] Re-entrant handleLifecycle call (phase=initializing, lifecycle=init). Dropping.` | Se mostró en `chunk-QTLU7XUQ.js:585`, archivo incluido en la lista de ignorados del depurador. Su procedencia quedó sin confirmar. Observación no bloqueante.                                                                              |
+
+En accesibilidad, el usuario confirmó el zoom nativo al 200 % sin desbordamiento horizontal. Las comprobaciones previas de teclado, foco, contraste, etiquetas y estados están documentadas en la sección de accesibilidad. La evaluación con Narrador continúa pendiente de confirmación y la revisión cubre un subconjunto de WCAG 2.2 AA.
+
+## Fase 7C · Aceptación y entrega
+
+La línea base de aceptación consta de **146 casos distintos** y **438/438 ejecuciones aprobadas** en tres regresiones completas. Las dos primeras corresponden a Windows y Linux en Fase 5, y la tercera a Linux en el despliegue de Fase 7A. Cada una obtuvo 137/137 Jest, 9/9 Cypress y 100 % de cobertura en las cuatro métricas.
+
+El cierre de 7C agrega únicamente documentación. La ejecución asociada al SHA de cierre y la validación independiente del ZIP se registran en las evidencias de entrega. El ZIP se construye con los archivos versionados del commit publicado y seis informes seleccionados, identificados por plataforma, referencia de ejecución y SHA-256. La entrega al docente y la comprobación con Narrador quedan a cargo del usuario.

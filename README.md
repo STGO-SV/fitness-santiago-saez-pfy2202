@@ -57,7 +57,7 @@ Cypress acredita la regresión completa en `test-results/cypress-results.json`. 
 | Cobertura de sentencias, ramas, funciones y líneas | 100 % en cada métrica |  100 % en cada métrica |
 | ESLint, Prettier y compilación                     |             Aprobados |              Aprobados |
 
-Son **146 casos distintos**, 119 funcionales y 27 de infraestructura. Las dos regresiones completas suman **292 ejecuciones aprobadas**. El umbral interno es 90 % en cada métrica. Los SHA y las evidencias están en el [informe de integración continua](docs/10-integridad-e2e-e-integracion-continua.md).
+Son **146 casos distintos**, 119 funcionales y 27 de infraestructura. Las tres regresiones completas de aceptación suman **438/438 ejecuciones aprobadas**: dos en Fase 5 y una en el despliegue de Fase 7A. El umbral interno es 90 % en cada métrica. Los SHA y las evidencias están en el [informe de integración continua](docs/10-integridad-e2e-e-integracion-continua.md).
 
 La ejecución de publicación validó y desplegó `073be7892bb19d19c1759888d1ac3415930fdca6` con **137/137 Jest**, **9/9 Cypress** y **100 % de cobertura**. El sitio público respondió HTTP 200 para el HTML y sus recursos. En navegador se comprobaron el catálogo, la ficha, el scope de MSW y la persistencia del plan. Los detalles están en la [auditoría final](docs/11-auditoria-final-y-entrega.md).
 
@@ -69,4 +69,4 @@ La ejecución de publicación validó y desplegó `073be7892bb19d19c1759888d1ac3
 - [Rendimiento de pruebas](docs/07-auditoria-de-pruebas-y-rendimiento.md), [consolidación de pruebas](docs/08-consolidacion-y-optimizacion-de-pruebas.md) y [empaquetado](docs/09-optimizacion-del-empaquetado.md).
 - [Auditoría final y entregable](docs/11-auditoria-final-y-entrega.md).
 
-El plan se conserva en el almacenamiento de cada navegador. Los servicios son simulados y las calorías son estimaciones. Vite conserva su advertencia sobre el tamaño del paquete. La revisión con Narrador de Windows está pendiente.
+El plan se conserva en el almacenamiento de cada navegador. Los servicios son simulados y las calorías son estimaciones. Vite conserva su advertencia sobre el tamaño del paquete. La revisión manual registró dos observaciones de consola sin impacto funcional observado. Sus causas quedaron sin confirmar. La revisión con Narrador de Windows está pendiente. [Revisión manual](docs/11-auditoria-final-y-entrega.md#fase-7b--revisión-manual-del-sitio-publicado)
